@@ -14,6 +14,9 @@ spring:
     url: ${ORACLE_URL}
     username: ${ORACLE_USERNAME}
     password: ${ORACLE_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
 
 management:
   endpoints:

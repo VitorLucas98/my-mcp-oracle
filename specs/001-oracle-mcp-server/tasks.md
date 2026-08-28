@@ -46,11 +46,11 @@ description: "Task list for Oracle MCP Server implementation"
 - [X] T010 [P] Unit test `AccessPolicy` in `test/.../domain/policy/AccessPolicyTest.java`: case-insensitive matching, deny-over-allow precedence, empty/missing `allowedSchemas` fails closed (spec Assumptions)
 - [X] T011 Create `OracleSecurityProperties` (`@ConfigurationProperties(prefix = "oracle.security")`) binding `allowed-schemas`, `denied-tables`, `masked-columns`, `max-sql-length`, `max-rows`, `timeout-seconds` in `infrastructure/config/OracleSecurityProperties.java`, defaulting to empty `allowed-schemas` (fail-closed, FR-021–FR-023)
 - [X] T012 Create `AccessPolicyProvider` out port in `application/port/out/AccessPolicyProvider.java` plus its Spring implementation building `AccessPolicy` from `OracleSecurityProperties` in `infrastructure/config/ConfiguredAccessPolicyProvider.java`
-- [ ] T013 Configure the Oracle `DataSource` + HikariCP pool (`infrastructure/config/DataSourceConfig.java` and `application.yaml` `spring.datasource.hikari.*`), reading `ORACLE_URL`/`ORACLE_USERNAME`/`ORACLE_PASSWORD`, with configurable pool size/timeout (FR-035)
-- [ ] T014 [P] Create `AuditPort` out port in `application/port/out/AuditPort.java`
-- [ ] T015 [P] Implement `LoggingAuditAdapter` (structured SLF4J log line per `QueryAuditEvent`) implementing `AuditPort` in `infrastructure/observability/LoggingAuditAdapter.java` (FR-027)
-- [ ] T016 [P] Implement `ErrorCode` enum + `ExceptionToErrorMapper` translating each domain exception (and the `NOT_FOUND` outcome) to the `{errorCode, message}` shape in `infrastructure/exception/ExceptionToErrorMapper.java` (contracts/errors.md)
-- [ ] T017 [P] Unit test `ExceptionToErrorMapper` in `test/.../infrastructure/exception/ExceptionToErrorMapperTest.java` verifying no stack trace, Oracle error text, or connection detail ever appears in a mapped message (FR-025, FR-026)
+- [X] T013 Configure the Oracle `DataSource` + HikariCP pool (`infrastructure/config/DataSourceConfig.java` and `application.yaml` `spring.datasource.hikari.*`), reading `ORACLE_URL`/`ORACLE_USERNAME`/`ORACLE_PASSWORD`, with configurable pool size/timeout (FR-035)
+- [X] T014 [P] Create `AuditPort` out port in `application/port/out/AuditPort.java`
+- [X] T015 [P] Implement `LoggingAuditAdapter` (structured SLF4J log line per `QueryAuditEvent`) implementing `AuditPort` in `infrastructure/observability/LoggingAuditAdapter.java` (FR-027)
+- [X] T016 [P] Implement `ErrorCode` enum + `ExceptionToErrorMapper` translating each domain exception (and the `NOT_FOUND` outcome) to the `{errorCode, message}` shape in `infrastructure/exception/ExceptionToErrorMapper.java` (contracts/errors.md)
+- [X] T017 [P] Unit test `ExceptionToErrorMapper` in `test/.../infrastructure/exception/ExceptionToErrorMapperTest.java` verifying no stack trace, Oracle error text, or connection detail ever appears in a mapped message (FR-025, FR-026)
 
 **Checkpoint**: Foundation ready — user story implementation can now begin.
 
