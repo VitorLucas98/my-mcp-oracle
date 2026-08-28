@@ -64,16 +64,16 @@ description: "Task list for Oracle MCP Server implementation"
 
 ### Tests for User Story 1
 
-- [ ] T018 [P] [US1] Unit test `ListTablesServiceTest` (mocked `MetadataPort` + `AccessPolicyProvider`) in `test/.../application/service/ListTablesServiceTest.java`: only allowed-schema tables returned, denied table excluded, empty `allowedSchemas` ⇒ empty result (spec Acceptance Scenarios US1.1–US1.3)
+- [x] T018 [P] [US1] Unit test `ListTablesServiceTest` (mocked `MetadataPort` + `AccessPolicyProvider`) in `test/.../application/service/ListTablesServiceTest.java`: only allowed-schema tables returned, denied table excluded, empty `allowedSchemas` ⇒ empty result (spec Acceptance Scenarios US1.1–US1.3)
 
 ### Implementation for User Story 1
 
-- [ ] T019 [US1] Define `MetadataPort` out port with `findTables(Set<String> allowedSchemas)` in `application/port/out/MetadataPort.java`
-- [ ] T020 [US1] Define `ListTablesUseCase` in port in `application/port/in/ListTablesUseCase.java`
-- [ ] T021 [US1] Implement `ListTablesService` in `application/service/ListTablesService.java`: calls `MetadataPort`, filters through `AccessPolicy` (allowed schema + not denied), emits an `AuditPort` event (depends on T019, T020)
-- [ ] T022 [US1] Implement `OracleMetadataAdapter.findTables()` in `adapter/out/oracle/metadata/OracleMetadataAdapter.java` querying `ALL_TABLES` scoped to allowed schemas via `JdbcTemplate`, translating `SQLException` → `OracleQueryException`
-- [ ] T023 [US1] Implement `ListTablesTool` (`@Tool`) in `adapter/in/mcp/tool/ListTablesTool.java` and `ListTablesResponse` record in `adapter/in/mcp/contract/ListTablesResponse.java` (contracts/list_tables.md), using `ExceptionToErrorMapper` for `DATABASE_ERROR`
-- [ ] T024 [US1] Integration test `OracleMetadataAdapterListTablesIT` (Testcontainers `oracle-free`) in `test/.../adapter/out/oracle/metadata/OracleMetadataAdapterListTablesIT.java` verifying only authorized, non-blocked tables are returned end-to-end
+- [x] T019 [US1] Define `MetadataPort` out port with `findTables(Set<String> allowedSchemas)` in `application/port/out/MetadataPort.java`
+- [x] T020 [US1] Define `ListTablesUseCase` in port in `application/port/in/ListTablesUseCase.java`
+- [x] T021 [US1] Implement `ListTablesService` in `application/service/ListTablesService.java`: calls `MetadataPort`, filters through `AccessPolicy` (allowed schema + not denied), emits an `AuditPort` event (depends on T019, T020)
+- [x] T022 [US1] Implement `OracleMetadataAdapter.findTables()` in `adapter/out/oracle/metadata/OracleMetadataAdapter.java` querying `ALL_TABLES` scoped to allowed schemas via `JdbcTemplate`, translating `SQLException` → `OracleQueryException`
+- [x] T023 [US1] Implement `ListTablesTool` (`@Tool`) in `adapter/in/mcp/tool/ListTablesTool.java` and `ListTablesResponse` record in `adapter/in/mcp/contract/ListTablesResponse.java` (contracts/list_tables.md), using `ExceptionToErrorMapper` for `DATABASE_ERROR`
+- [x] T024 [US1] Integration test `OracleMetadataAdapterListTablesIT` (Testcontainers `oracle-free`) in `test/.../adapter/out/oracle/metadata/OracleMetadataAdapterListTablesIT.java` verifying only authorized, non-blocked tables are returned end-to-end
 
 **Checkpoint**: `list_tables` is independently functional and testable — MVP deliverable.
 
