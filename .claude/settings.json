@@ -3,7 +3,10 @@
     "allow": [
       "mcp__context7__resolve-library-id",
       "mcp__context7__query-docs",
-      "Bash(.specify/scripts/bash/setup-tasks.sh --json)"
+      "Bash(.specify/scripts/bash/setup-tasks.sh --json)",
+      "Bash(.specify/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks)",
+      "WebSearch",
+      "WebFetch(domain:repo1.maven.org)"
     ]
   }
 }

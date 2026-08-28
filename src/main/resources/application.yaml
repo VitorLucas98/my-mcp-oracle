@@ -1,3 +1,22 @@
 spring:
   application:
     name: mcp-oracle
+  ai:
+    mcp:
+      server:
+        name: mcp-oracle
+        version: 0.0.1-SNAPSHOT
+        type: SYNC
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${ORACLE_URL}
+    username: ${ORACLE_USERNAME}
+    password: ${ORACLE_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
