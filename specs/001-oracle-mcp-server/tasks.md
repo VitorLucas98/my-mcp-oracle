@@ -38,8 +38,8 @@ description: "Task list for Oracle MCP Server implementation"
 
 **⚠️ CRITICAL**: All four MCP tools depend on `AccessPolicy`, the audit port, and the error-translation layer built here.
 
-- [ ] T005 [P] Create domain records `TableInfo`, `ColumnMetadata`, `TableMetadata` in `domain/model/` (data-model.md §6–8) — zero framework imports
-- [ ] T006 [P] Create domain records `Query`, `QueryColumn`, `QueryRow`, `QueryExecutionMetadata`, `QueryResult` in `domain/model/` (data-model.md §1–5), including `QueryRow`'s CLOB/BLOB-safe serialization contract as documented field comments
+- [X] T005 [P] Create domain records `TableInfo`, `ColumnMetadata`, `TableMetadata` in `domain/model/` (data-model.md §6–8) — zero framework imports
+- [X] T006 [P] Create domain records `Query`, `QueryColumn`, `QueryRow`, `QueryExecutionMetadata`, `QueryResult` in `domain/model/` (data-model.md §1–5), including `QueryRow`'s CLOB/BLOB-safe serialization contract as documented field comments
 - [ ] T007 [P] Create `QueryAuditEvent` record in `domain/model/QueryAuditEvent.java` (data-model.md §10) — no field capable of holding sensitive values or full SQL text (FR-028, FR-029)
 - [ ] T008 [P] Create domain exceptions `InvalidSqlException`, `UnauthorizedSchemaException`, `UnauthorizedTableException`, `QueryLimitExceededException`, `QueryTimeoutException`, `OracleQueryException`, `InvalidToolInputException`, `UnsupportedSqlCommandException` in `domain/exception/` (constitution Principle XVI)
 - [ ] T009 Create `AccessPolicy` domain policy record with `isSchemaAllowed`, `isTableDenied`, `isColumnMasked`, and identifier `normalize` in `domain/policy/AccessPolicy.java` (data-model.md §9)
