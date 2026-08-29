@@ -64,9 +64,10 @@ curl -s localhost:8080/actuator/health | jq
 
 ## Recent Changes
 
-- feat(list_tables): implement User Story 1 (T018-T024)
-- feat: implement Phase 2 foundational components (T013-T017)
-- feat: implement AccessPolicy configuration and provider (T010, T011, T012)
-- feat: Add audit event record, domain exceptions, and access policy (T007, T008, T009)
-- feat: Add domain model records for table/column metadata and query results (T005, T006)
+- feat: implement User Story 5 (T050-T053) - centralized `IdentifierValidator` (Oracle unquoted-identifier syntax) wired into `DescribeTableService`/`FindColumnsService`, plus cross-tool `AccessPolicyEnforcementTest`
+- feat(US4): implement find_columns tool (T043-T049)
+- feat: implement User Story 3 (T032-T042) - execute read-only queries safely
+- feat: implement DescribeTableTool with request/response contracts and integration tests
+- feat: implement describe table service with schema resolution and access control support
+- feat: add Docker infrastructure for containerized Oracle database with read-only user setup and initial schema
 <!-- SPECKIT END -->
