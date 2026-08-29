@@ -87,14 +87,14 @@ description: "Task list for Oracle MCP Server implementation"
 
 ### Tests for User Story 2
 
-- [ ] T025 [P] [US2] Unit test `DescribeTableServiceTest` in `test/.../application/service/DescribeTableServiceTest.java`: authorized table returns columns ordered by `ordinalPosition`; unqualified name resolved across allowed schemas; zero authorized matches → `NOT_FOUND`; more than one authorized match → `INVALID_INPUT` (disambiguate); denied/unauthorized table → `UNAUTHORIZED_*`; blank `table` → `INVALID_INPUT` (spec Acceptance Scenarios US2.1–US2.4; contracts/describe_table.md Resolution rules)
+- [X] T025 [P] [US2] Unit test `DescribeTableServiceTest` in `test/.../application/service/DescribeTableServiceTest.java`: authorized table returns columns ordered by `ordinalPosition`; unqualified name resolved across allowed schemas; zero authorized matches → `NOT_FOUND`; more than one authorized match → `INVALID_INPUT` (disambiguate); denied/unauthorized table → `UNAUTHORIZED_*`; blank `table` → `INVALID_INPUT` (spec Acceptance Scenarios US2.1–US2.4; contracts/describe_table.md Resolution rules)
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] Extend `MetadataPort` with `describeTable(schema, table)` and `findSchemasContaining(table)` in `application/port/out/MetadataPort.java`
-- [ ] T027 [US2] Define `DescribeTableUseCase` in `application/port/in/DescribeTableUseCase.java`
-- [ ] T028 [US2] Implement `DescribeTableService` in `application/service/DescribeTableService.java` applying the schema-resolution rules (contracts/describe_table.md) plus `AccessPolicy` checks and `AuditPort` emission (depends on T026, T027)
-- [ ] T029 [US2] Extend `OracleMetadataAdapter` with `describeTable()` (`ALL_TAB_COLUMNS` ordered by `column_id`) and `findSchemasContaining()` (`ALL_TABLES` existence check) in `adapter/out/oracle/metadata/OracleMetadataAdapter.java`
+- [X] T026 [US2] Extend `MetadataPort` with `describeTable(schema, table)` and `findSchemasContaining(table)` in `application/port/out/MetadataPort.java`
+- [X] T027 [US2] Define `DescribeTableUseCase` in `application/port/in/DescribeTableUseCase.java`
+- [X] T028 [US2] Implement `DescribeTableService` in `application/service/DescribeTableService.java` applying the schema-resolution rules (contracts/describe_table.md) plus `AccessPolicy` checks and `AuditPort` emission (depends on T026, T027)
+- [X] T029 [US2] Extend `OracleMetadataAdapter` with `describeTable()` (`ALL_TAB_COLUMNS` ordered by `column_id`) and `findSchemasContaining()` (`ALL_TABLES` existence check) in `adapter/out/oracle/metadata/OracleMetadataAdapter.java`
 - [ ] T030 [US2] Implement `DescribeTableTool` + `DescribeTableRequest`/`DescribeTableResponse` records in `adapter/in/mcp/tool/DescribeTableTool.java` and `adapter/in/mcp/contract/` (contracts/describe_table.md)
 - [ ] T031 [US2] Integration test `OracleMetadataAdapterDescribeTableIT` (Testcontainers) in `test/.../adapter/out/oracle/metadata/OracleMetadataAdapterDescribeTableIT.java`: authorized table, ambiguous unqualified name, nonexistent table, denied table
 
