@@ -23,3 +23,27 @@ management:
     web:
       exposure:
         include: health,metrics
+
+# Security policy (quickstart.md §1, .env.example) — every tool consults this
+# through AccessPolicy/OracleSecurityProperties. Values below are the
+# fail-closed defaults; override via ORACLE_SECURITY_* env vars.
+oracle:
+  security:
+    # Schemas exposed through any tool. Fail-closed: an empty/missing list
+    # denies every schema (FR-021, FR-023).
+    allowed-schemas: ${ORACLE_SECURITY_ALLOWED_SCHEMAS:}
+    # schema.table pairs that must never be accessible, even when their
+    # schema is allowed (deny-over-allow precedence, FR-022).
+    denied-tables: ${ORACLE_SECURITY_DENIED_TABLES:}
+    # Column names whose values are replaced by the configured MaskingStrategy
+    # (default: a fixed placeholder) before a row is client-facing (FR-019, FR-020).
+    masked-columns: ${ORACLE_SECURITY_MASKED_COLUMNS:}
+    # SQL text longer than this is rejected with QUERY_LIMIT_EXCEEDED before
+    # parsing is even attempted (FR-013).
+    max-sql-length: ${ORACLE_SECURITY_MAX_SQL_LENGTH:10000}
+    # Result sets are truncated to this many rows; resultLimited=true signals
+    # the truncation to the client (FR-014).
+    max-rows: ${ORACLE_SECURITY_MAX_ROWS:1000}
+    # A query still running after this many seconds is cancelled and reported
+    # as QUERY_TIMEOUT rather than left to hang (FR-015).
+    timeout-seconds: ${ORACLE_SECURITY_TIMEOUT_SECONDS:30}

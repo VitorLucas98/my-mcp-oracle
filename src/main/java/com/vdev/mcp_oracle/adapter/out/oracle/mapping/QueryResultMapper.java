@@ -3,6 +3,7 @@ package com.vdev.mcp_oracle.adapter.out.oracle.mapping;
 import com.vdev.mcp_oracle.domain.model.QueryColumn;
 import com.vdev.mcp_oracle.domain.model.QueryRow;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
+import com.vdev.mcp_oracle.domain.policy.MaskingStrategy;
 import org.springframework.stereotype.Component;
 
 import java.sql.Blob;
@@ -24,8 +25,13 @@ import java.util.Map;
 @Component
 public class QueryResultMapper {
 
-    public static final String MASK_PLACEHOLDER = "***MASKED***";
     private static final int MAX_CLOB_INLINE_CHARS = 4000;
+
+    private final MaskingStrategy maskingStrategy;
+
+    public QueryResultMapper(MaskingStrategy maskingStrategy) {
+        this.maskingStrategy = maskingStrategy;
+    }
 
     public List<QueryColumn> mapColumns(ResultSetMetaData metaData) throws SQLException {
         List<QueryColumn> columns = new java.util.ArrayList<>();
@@ -42,9 +48,10 @@ public class QueryResultMapper {
             QueryColumn column = columns.get(i);
             int columnIndex = i + 1;
 
+            Object rawValue = mapValue(resultSet, columnIndex, column.dataType());
             Object value = accessPolicy.isColumnMasked(column.name())
-                    ? MASK_PLACEHOLDER
-                    : mapValue(resultSet, columnIndex, column.dataType());
+                    ? maskingStrategy.mask(column.name(), rawValue)
+                    : rawValue;
 
             values.put(column.name(), value);
         }

@@ -180,16 +180,16 @@ description: "Task list for Oracle MCP Server implementation"
 
 ### Tests for User Story 6
 
-- [ ] T054 [P] [US6] Unit test `MaskingTest` in `test/.../infrastructure/security/MaskingTest.java` verifying a configured masked column never returns its original value through `QueryResultMapper`/`ExecuteQueryService` output (spec Acceptance Scenario US6.1)
-- [ ] T055 [P] [US6] Unit test `ResourceLimitsTest` in `test/.../application/service/ResourceLimitsTest.java`: SQL longer than `max-sql-length` rejected with `QUERY_LIMIT_EXCEEDED` before parsing; a result set exceeding `max-rows` returns exactly `max-rows` rows with `resultLimited=true` (spec Acceptance Scenarios US6.2–US6.3)
-- [ ] T056 [US6] Integration test `QueryTimeoutIT` (Testcontainers) in `test/.../adapter/out/oracle/query/QueryTimeoutIT.java`: a query exceeding the configured `timeout-seconds` is stopped and returns `QUERY_TIMEOUT`, not a hang or crash (spec Acceptance Scenario US6.4)
-- [ ] T057 [P] [US6] Unit test `ErrorSafetyTest` in `test/.../infrastructure/exception/ErrorSafetyTest.java` verifying no client-facing response (success or error), across all four tool contracts, ever contains credentials, connection strings, or stack traces (SC-005; spec Acceptance Scenario US6.5)
-- [ ] T058 [US6] Unit test `AuditContentTest` in `test/.../application/service/AuditContentTest.java` verifying every allowed and blocked invocation of each tool produces a `QueryAuditEvent` with the required fields, using `queryHash` instead of full SQL text and never containing sensitive column values (FR-027–FR-029; spec Acceptance Scenario US6.6)
+- [X] T054 [P] [US6] Unit test `MaskingTest` in `test/.../infrastructure/security/MaskingTest.java` verifying a configured masked column never returns its original value through `QueryResultMapper`/`ExecuteQueryService` output (spec Acceptance Scenario US6.1)
+- [X] T055 [P] [US6] Unit test `ResourceLimitsTest` in `test/.../application/service/ResourceLimitsTest.java`: SQL longer than `max-sql-length` rejected with `QUERY_LIMIT_EXCEEDED` before parsing; a result set exceeding `max-rows` returns exactly `max-rows` rows with `resultLimited=true` (spec Acceptance Scenarios US6.2–US6.3)
+- [X] T056 [US6] Integration test `QueryTimeoutIT` (Testcontainers) in `test/.../adapter/out/oracle/query/QueryTimeoutIT.java`: a query exceeding the configured `timeout-seconds` is stopped and returns `QUERY_TIMEOUT`, not a hang or crash (spec Acceptance Scenario US6.4)
+- [X] T057 [P] [US6] Unit test `ErrorSafetyTest` in `test/.../infrastructure/exception/ErrorSafetyTest.java` verifying no client-facing response (success or error), across all four tool contracts, ever contains credentials, connection strings, or stack traces (SC-005; spec Acceptance Scenario US6.5)
+- [X] T058 [US6] Unit test `AuditContentTest` in `test/.../application/service/AuditContentTest.java` verifying every allowed and blocked invocation of each tool produces a `QueryAuditEvent` with the required fields, using `queryHash` instead of full SQL text and never containing sensitive column values (FR-027–FR-029; spec Acceptance Scenario US6.6)
 
 ### Implementation for User Story 6
 
-- [ ] T059 [US6] Introduce a `MaskingStrategy` extension point (interface + default `FixedPlaceholderMaskingStrategy`) in `domain/policy/MaskingStrategy.java`, replacing the inline masking check from T040, satisfying FR-020's extensibility requirement without redesigning the pipeline
-- [ ] T060 [P] [US6] Document the masking/resource-limit configuration example (`masked-columns`, `max-sql-length`, `max-rows`, `timeout-seconds`) with inline comments in `src/main/resources/application.yaml`, matching quickstart.md §1
+- [X] T059 [US6] Introduce a `MaskingStrategy` extension point (interface + default `FixedPlaceholderMaskingStrategy`) in `domain/policy/MaskingStrategy.java`, replacing the inline masking check from T040, satisfying FR-020's extensibility requirement without redesigning the pipeline
+- [X] T060 [P] [US6] Document the masking/resource-limit configuration example (`masked-columns`, `max-sql-length`, `max-rows`, `timeout-seconds`) with inline comments in `src/main/resources/application.yaml`, matching quickstart.md §1
 
 **Checkpoint**: All six user stories are independently functional and the system is hardened for production use.
 
