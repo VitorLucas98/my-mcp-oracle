@@ -160,13 +160,13 @@ description: "Task list for Oracle MCP Server implementation"
 
 ### Tests for User Story 5
 
-- [ ] T052 [P] [US5] Unit test `IdentifierValidatorTest` in `test/.../infrastructure/security/IdentifierValidatorTest.java`: injection-style inputs (e.g. `"CUSTOMERS; DROP TABLE X"`, quoted/escaped strings) rejected structurally; valid identifiers accepted case-insensitively (spec Acceptance Scenario US5.3)
-- [ ] T053 [US5] Cross-tool test `AccessPolicyEnforcementTest` in `test/.../application/AccessPolicyEnforcementTest.java` verifying, for each of `list_tables`/`describe_table`/`find_columns`/`execute_query`: unauthorized-schema rejection, denied-table rejection (including deny-over-allow precedence when a table's schema is allowed but the table itself is denied), and fail-closed behavior when `allowedSchemas` is empty (spec Acceptance Scenarios US5.1–US5.2; Edge Case: conflicting rules)
+- [X] T052 [P] [US5] Unit test `IdentifierValidatorTest` in `test/.../infrastructure/security/IdentifierValidatorTest.java`: injection-style inputs (e.g. `"CUSTOMERS; DROP TABLE X"`, quoted/escaped strings) rejected structurally; valid identifiers accepted case-insensitively (spec Acceptance Scenario US5.3)
+- [X] T053 [US5] Cross-tool test `AccessPolicyEnforcementTest` in `test/.../application/AccessPolicyEnforcementTest.java` verifying, for each of `list_tables`/`describe_table`/`find_columns`/`execute_query`: unauthorized-schema rejection, denied-table rejection (including deny-over-allow precedence when a table's schema is allowed but the table itself is denied), and fail-closed behavior when `allowedSchemas` is empty (spec Acceptance Scenarios US5.1–US5.2; Edge Case: conflicting rules)
 
 ### Implementation for User Story 5
 
-- [ ] T050 [P] [US5] Implement `IdentifierValidator` in `infrastructure/security/IdentifierValidator.java` enforcing Oracle unquoted-identifier syntax (letters/digits/`_`/`$`/`#`, starts with a letter, ≤128 chars) for schema/table/column tool parameters, throwing `InvalidToolInputException` on structural violations (FR-011)
-- [ ] T051 [US5] Wire `IdentifierValidator` into `DescribeTableService` and `FindColumnsService` input handling, rejecting malformed identifiers as `INVALID_INPUT` before any `AccessPolicy`/database access (depends on T050, T028, T046)
+- [X] T050 [P] [US5] Implement `IdentifierValidator` in `infrastructure/security/IdentifierValidator.java` enforcing Oracle unquoted-identifier syntax (letters/digits/`_`/`$`/`#`, starts with a letter, ≤128 chars) for schema/table/column tool parameters, throwing `InvalidToolInputException` on structural violations (FR-011)
+- [X] T051 [US5] Wire `IdentifierValidator` into `DescribeTableService` and `FindColumnsService` input handling, rejecting malformed identifiers as `INVALID_INPUT` before any `AccessPolicy`/database access (depends on T050, T028, T046)
 
 **Checkpoint**: Authorization enforcement is independently verified as centralized and structural across all four tools.
 

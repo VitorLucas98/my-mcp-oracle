@@ -137,6 +137,18 @@ class FindColumnsServiceTest {
     }
 
     /**
+     * Malformed column name (injection attempt) must throw InvalidToolInputException.
+     */
+    @Test
+    void findColumns_malformedColumnName_throwsInvalidToolInputException() {
+        assertThrows(InvalidToolInputException.class,
+                () -> findColumnsService.findColumns("NR_GTM; DROP TABLE USERS"));
+        assertThrows(InvalidToolInputException.class,
+                () -> findColumnsService.findColumns("\"NR_GTM\""));
+        verify(metadataPort, never()).findTablesByColumn(any());
+    }
+
+    /**
      * Audit event is always emitted — even when result is empty.
      */
     @Test

@@ -10,6 +10,7 @@ import com.vdev.mcp_oracle.domain.exception.UnauthorizedTableException;
 import com.vdev.mcp_oracle.domain.model.QueryAuditEvent;
 import com.vdev.mcp_oracle.domain.model.TableMetadata;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
+import com.vdev.mcp_oracle.infrastructure.security.IdentifierValidator;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -22,11 +23,22 @@ public class DescribeTableService implements DescribeTableUseCase {
     private final MetadataPort metadataPort;
     private final AccessPolicyProvider accessPolicyProvider;
     private final AuditPort auditPort;
+    private final IdentifierValidator identifierValidator;
 
-    public DescribeTableService(MetadataPort metadataPort, AccessPolicyProvider accessPolicyProvider, AuditPort auditPort) {
+    @org.springframework.beans.factory.annotation.Autowired
+    public DescribeTableService(
+            MetadataPort metadataPort,
+            AccessPolicyProvider accessPolicyProvider,
+            AuditPort auditPort,
+            IdentifierValidator identifierValidator) {
         this.metadataPort = metadataPort;
         this.accessPolicyProvider = accessPolicyProvider;
         this.auditPort = auditPort;
+        this.identifierValidator = identifierValidator;
+    }
+
+    public DescribeTableService(MetadataPort metadataPort, AccessPolicyProvider accessPolicyProvider, AuditPort auditPort) {
+        this(metadataPort, accessPolicyProvider, auditPort, new IdentifierValidator());
     }
 
     @Override
@@ -38,8 +50,9 @@ public class DescribeTableService implements DescribeTableUseCase {
         Optional<TableMetadata> result = Optional.empty();
 
         try {
-            if (table == null || table.trim().isEmpty()) {
-                throw new InvalidToolInputException("table", "Table name cannot be blank");
+            identifierValidator.validate("table", table);
+            if (schema != null && !schema.isBlank()) {
+                identifierValidator.validate("schema", schema);
             }
 
             AccessPolicy policy = accessPolicyProvider.getAccessPolicy();

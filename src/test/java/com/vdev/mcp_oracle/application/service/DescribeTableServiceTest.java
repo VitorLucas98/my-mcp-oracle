@@ -135,4 +135,23 @@ class DescribeTableServiceTest {
             describeTableService.describeTable("HR", null);
         });
     }
+
+    @Test
+    void describeTable_malformedTableIdentifier_throwsInvalidToolInputException() {
+        assertThrows(InvalidToolInputException.class, () -> {
+            describeTableService.describeTable("HR", "CUSTOMERS; DROP TABLE USERS");
+        });
+        assertThrows(InvalidToolInputException.class, () -> {
+            describeTableService.describeTable("HR", "\"CUSTOMERS\"");
+        });
+        verify(metadataPort, never()).describeTable(any(), any());
+    }
+
+    @Test
+    void describeTable_malformedSchemaIdentifier_throwsInvalidToolInputException() {
+        assertThrows(InvalidToolInputException.class, () -> {
+            describeTableService.describeTable("HR; DROP TABLE X", "CUSTOMERS");
+        });
+        verify(metadataPort, never()).describeTable(any(), any());
+    }
 }

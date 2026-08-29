@@ -8,6 +8,7 @@ import com.vdev.mcp_oracle.domain.exception.InvalidToolInputException;
 import com.vdev.mcp_oracle.domain.model.QueryAuditEvent;
 import com.vdev.mcp_oracle.domain.model.TableInfo;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
+import com.vdev.mcp_oracle.infrastructure.security.IdentifierValidator;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -36,14 +37,25 @@ public class FindColumnsService implements FindColumnsUseCase {
     private final MetadataPort metadataPort;
     private final AccessPolicyProvider accessPolicyProvider;
     private final AuditPort auditPort;
+    private final IdentifierValidator identifierValidator;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public FindColumnsService(
+            MetadataPort metadataPort,
+            AccessPolicyProvider accessPolicyProvider,
+            AuditPort auditPort,
+            IdentifierValidator identifierValidator) {
+        this.metadataPort = metadataPort;
+        this.accessPolicyProvider = accessPolicyProvider;
+        this.auditPort = auditPort;
+        this.identifierValidator = identifierValidator;
+    }
 
     public FindColumnsService(
             MetadataPort metadataPort,
             AccessPolicyProvider accessPolicyProvider,
             AuditPort auditPort) {
-        this.metadataPort = metadataPort;
-        this.accessPolicyProvider = accessPolicyProvider;
-        this.auditPort = auditPort;
+        this(metadataPort, accessPolicyProvider, auditPort, new IdentifierValidator());
     }
 
     @Override
@@ -54,10 +66,8 @@ public class FindColumnsService implements FindColumnsUseCase {
         List<TableInfo> result = Collections.emptyList();
 
         try {
-            // Stage 1: validate input
-            if (columnName == null || columnName.strip().isEmpty()) {
-                throw new InvalidToolInputException("columnName", "Column name must be non-blank");
-            }
+            // Stage 1: validate input structurally before any AccessPolicy or DB access
+            identifierValidator.validate("columnName", columnName);
 
             // Stage 2: obtain policy
             AccessPolicy policy = accessPolicyProvider.getAccessPolicy();
