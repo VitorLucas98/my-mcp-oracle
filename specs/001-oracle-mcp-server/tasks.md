@@ -137,16 +137,16 @@ description: "Task list for Oracle MCP Server implementation"
 
 ### Tests for User Story 4
 
-- [ ] T043 [P] [US4] Unit test `FindColumnsServiceTest` in `test/.../application/service/FindColumnsServiceTest.java`: column present in several authorized tables returns all of them; column only in a blocked table returns no match; case-insensitive search matches consistently (spec Acceptance Scenarios US4.1–US4.3)
+- [X] T043 [P] [US4] Unit test `FindColumnsServiceTest` in `test/.../application/service/FindColumnsServiceTest.java`: column present in several authorized tables returns all of them; column only in a blocked table returns no match; case-insensitive search matches consistently (spec Acceptance Scenarios US4.1–US4.3)
 
 ### Implementation for User Story 4
 
-- [ ] T044 [US4] Extend `MetadataPort` with `findTablesByColumn(columnName)` in `application/port/out/MetadataPort.java`
-- [ ] T045 [US4] Define `FindColumnsUseCase` in `application/port/in/FindColumnsUseCase.java`
-- [ ] T046 [US4] Implement `FindColumnsService` in `application/service/FindColumnsService.java` applying `AccessPolicy` filtering and `AuditPort` emission (depends on T044, T045)
-- [ ] T047 [US4] Extend `OracleMetadataAdapter` with `findTablesByColumn()` querying `ALL_TAB_COLUMNS WHERE UPPER(column_name) = UPPER(?)` in `adapter/out/oracle/metadata/OracleMetadataAdapter.java`
-- [ ] T048 [US4] Implement `FindColumnsTool` + `FindColumnsRequest`/`FindColumnsResponse` records in `adapter/in/mcp/tool/FindColumnsTool.java` and `adapter/in/mcp/contract/` (contracts/find_columns.md)
-- [ ] T049 [US4] Integration test `OracleMetadataAdapterFindColumnsIT` (Testcontainers) in `test/.../adapter/out/oracle/metadata/OracleMetadataAdapterFindColumnsIT.java`: multi-table match, blocked-table exclusion, case-insensitivity
+- [X] T044 [US4] Extend `MetadataPort` with `findTablesByColumn(columnName)` in `application/port/out/MetadataPort.java`
+- [X] T045 [US4] Define `FindColumnsUseCase` in `application/port/in/FindColumnsUseCase.java`
+- [X] T046 [US4] Implement `FindColumnsService` in `application/service/FindColumnsService.java` applying `AccessPolicy` filtering and `AuditPort` emission (depends on T044, T045)
+- [X] T047 [US4] Extend `OracleMetadataAdapter` with `findTablesByColumn()` querying `ALL_TAB_COLUMNS WHERE UPPER(column_name) = UPPER(?)` in `adapter/out/oracle/metadata/OracleMetadataAdapter.java`
+- [X] T048 [US4] Implement `FindColumnsTool` + `FindColumnsRequest`/`FindColumnsResponse` records in `adapter/in/mcp/tool/FindColumnsTool.java` and `adapter/in/mcp/contract/` (contracts/find_columns.md)
+- [X] T049 [US4] Integration test `OracleMetadataAdapterFindColumnsIT` (Testcontainers) in `test/.../adapter/out/oracle/metadata/OracleMetadataAdapterFindColumnsIT.java`: multi-table match, blocked-table exclusion, case-insensitivity
 
 **Checkpoint**: US1 + US2 + US3 + US4 functional.
 

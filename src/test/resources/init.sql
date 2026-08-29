@@ -46,3 +46,13 @@ CREATE TABLE schema_b.duplicated (
 -- Grant select privileges to testuser so they appear in ALL_TABLES/ALL_TAB_COLUMNS
 GRANT SELECT ON schema_a.duplicated TO testuser;
 GRANT SELECT ON schema_b.duplicated TO testuser;
+
+-- Tables for find_columns IT tests (T049)
+-- EMPLOYEE_ID appears in both EMPLOYEES and CONTRACTS → multi-table match (US4.1)
+-- SALARY_AMOUNT appears only in SALARIES (a denied table) → no authorized match (US4.2)
+CREATE TABLE testuser.contracts (
+    contract_id   NUMBER(10) NOT NULL,
+    employee_id   NUMBER(6),
+    contract_date DATE
+);
+

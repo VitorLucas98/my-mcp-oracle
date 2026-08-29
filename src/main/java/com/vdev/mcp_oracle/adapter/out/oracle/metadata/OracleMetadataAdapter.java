@@ -95,4 +95,33 @@ public class OracleMetadataAdapter implements MetadataPort {
             throw new OracleQueryException("Failed to query ALL_TABLES for table schemas containing " + table, e);
         }
     }
+
+    /**
+     * Returns all tables that have a column whose name matches {@code columnName}
+     * case-insensitively, using the Oracle system view {@code ALL_TAB_COLUMNS}.
+     *
+     * <p>The {@code UPPER(column_name) = UPPER(?)} predicate matches Oracle's
+     * unquoted-identifier semantics (spec Acceptance Scenario US4.3).  Schema and
+     * table-level authorization filtering is applied by the calling service; this
+     * method returns all visible matches regardless of the configured policy.
+     *
+     * @throws com.vdev.mcp_oracle.domain.exception.OracleQueryException on JDBC failure.
+     */
+    @Override
+    public List<TableInfo> findTablesByColumn(String columnName) {
+        String sql = "SELECT OWNER, TABLE_NAME FROM ALL_TAB_COLUMNS " +
+                     "WHERE UPPER(column_name) = UPPER(?) " +
+                     "ORDER BY OWNER, TABLE_NAME";
+
+        try {
+            return jdbcTemplate.query(sql,
+                    (ResultSet rs, int rowNum) ->
+                            new TableInfo(rs.getString("OWNER"), rs.getString("TABLE_NAME")),
+                    columnName);
+        } catch (Exception e) {
+            throw new OracleQueryException(
+                    "Failed to query ALL_TAB_COLUMNS for column: " + columnName, e);
+        }
+    }
 }
+

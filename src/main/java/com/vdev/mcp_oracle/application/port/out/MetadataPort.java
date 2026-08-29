@@ -10,4 +10,10 @@ public interface MetadataPort {
     List<TableInfo> findTables(Set<String> allowedSchemas);
     Optional<TableMetadata> describeTable(String schema, String table);
     List<String> findSchemasContaining(String table);
+    /**
+     * Returns all tables (across every schema) that contain a column whose name
+     * matches {@code columnName} case-insensitively.  Authorization / deny-list
+     * filtering is applied by the application layer, not here.
+     */
+    List<TableInfo> findTablesByColumn(String columnName);
 }
