@@ -95,8 +95,8 @@ description: "Task list for Oracle MCP Server implementation"
 - [X] T027 [US2] Define `DescribeTableUseCase` in `application/port/in/DescribeTableUseCase.java`
 - [X] T028 [US2] Implement `DescribeTableService` in `application/service/DescribeTableService.java` applying the schema-resolution rules (contracts/describe_table.md) plus `AccessPolicy` checks and `AuditPort` emission (depends on T026, T027)
 - [X] T029 [US2] Extend `OracleMetadataAdapter` with `describeTable()` (`ALL_TAB_COLUMNS` ordered by `column_id`) and `findSchemasContaining()` (`ALL_TABLES` existence check) in `adapter/out/oracle/metadata/OracleMetadataAdapter.java`
-- [ ] T030 [US2] Implement `DescribeTableTool` + `DescribeTableRequest`/`DescribeTableResponse` records in `adapter/in/mcp/tool/DescribeTableTool.java` and `adapter/in/mcp/contract/` (contracts/describe_table.md)
-- [ ] T031 [US2] Integration test `OracleMetadataAdapterDescribeTableIT` (Testcontainers) in `test/.../adapter/out/oracle/metadata/OracleMetadataAdapterDescribeTableIT.java`: authorized table, ambiguous unqualified name, nonexistent table, denied table
+- [x] T030 [US2] Implement `DescribeTableTool` + `DescribeTableRequest`/`DescribeTableResponse` records in `adapter/in/mcp/tool/DescribeTableTool.java` and `adapter/in/mcp/contract/` (contracts/describe_table.md)
+- [x] T031 [US2] Integration test `OracleMetadataAdapterDescribeTableIT` (Testcontainers) in `test/.../adapter/out/oracle/metadata/OracleMetadataAdapterDescribeTableIT.java`: authorized table, ambiguous unqualified name, nonexistent table, denied table
 
 **Checkpoint**: US1 + US2 both independently functional.
 
