@@ -1,0 +1,33 @@
+services:
+  oracledb:
+    image: gvenzl/oracle-free:${ORACLE_IMAGE_TAG:-23.26.2-slim-faststart}
+    container_name: oracle-academydb
+    restart: unless-stopped
+    environment:
+      # SYS/SYSTEM password (required by the image).
+      - ORACLE_PASSWORD=${ORACLE_PASSWORD:-oracle}
+      - ORACLE_DATABASE=${ORACLE_DATABASE:-academydb}
+      # Schema owner: created by the image, populated by 01_create_schema.sql.
+      # NOTE: the schema name is hardcoded as ACADEMY inside that script
+      # (SQL init scripts don't get env-var substitution) — keep both in sync.
+      - APP_USER=${APP_USER:-academy}
+      - APP_USER_PASSWORD=${APP_USER_PASSWORD:-academy}
+      # Defense-in-depth, database-level read-only user the MCP server
+      # connects as (constitution Principle III / plan Section 22).
+      # Created and granted SELECT-only by 02_grant_readonly_access.sh.
+      - MCP_READER_USER=${MCP_READER_USER:-mcp_reader}
+      - MCP_READER_PASSWORD=${MCP_READER_PASSWORD:-mcp_reader_pwd}
+    ports:
+      - "1521:1521"
+    volumes:
+      - ./init-scripts:/container-entrypoint-initdb.d
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+volumes:
+  oracle-data:
