@@ -1,0 +1,26 @@
+services:
+  mcp-oracle:
+    build:
+      context: .
+    environment:
+      ORACLE_URL: ${ORACLE_URL}
+      ORACLE_USERNAME: ${ORACLE_USERNAME}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      ORACLE_SECURITY_ALLOWED_SCHEMAS: ${ORACLE_SECURITY_ALLOWED_SCHEMAS:-}
+      ORACLE_SECURITY_DENIED_TABLES: ${ORACLE_SECURITY_DENIED_TABLES:-}
+      ORACLE_SECURITY_MASKED_COLUMNS: ${ORACLE_SECURITY_MASKED_COLUMNS:-}
+      ORACLE_SECURITY_MAX_SQL_LENGTH: ${ORACLE_SECURITY_MAX_SQL_LENGTH:-10000}
+      ORACLE_SECURITY_MAX_ROWS: ${ORACLE_SECURITY_MAX_ROWS:-1000}
+      ORACLE_SECURITY_TIMEOUT_SECONDS: ${ORACLE_SECURITY_TIMEOUT_SECONDS:-30}
+    ports:
+      - "8080:8080"
+    # Kept open for manual stdio MCP client testing (docker attach / docker exec -i).
+    stdin_open: true
+    tty: true
+
+# No local Oracle instance is defined here — for manual end-to-end testing
+# (quickstart.md §7), start the dedicated local Oracle fixture first
+# (schema + read-only mcp_reader user, see docker/.env.example):
+#   cd docker && cp .env.example .env && docker compose up --build
+# then point this file's ORACLE_URL (root .env) at
+# jdbc:oracle:thin:@//host.docker.internal:1521/academydb.

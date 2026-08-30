@@ -1,0 +1,14 @@
+target/
+.git/
+.gitignore
+.env
+.env.example
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+HELP.md
+specs/
+.claude/
+.specify/

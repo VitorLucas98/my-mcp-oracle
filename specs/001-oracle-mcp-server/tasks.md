@@ -199,13 +199,13 @@ description: "Task list for Oracle MCP Server implementation"
 
 **Purpose**: Observability, containerization, and documentation deliverables that span every user story (FR-030–FR-032, FR-037; constitution Principles IX, XVIII, XIX).
 
-- [ ] T061 [P] Implement a custom Oracle `HealthIndicator` layered on Actuator's `db` health contributor in `infrastructure/observability/OracleHealthIndicator.java`, exposed at `/actuator/health` (FR-031)
-- [ ] T062 [P] Wire Micrometer `Counter`/`Timer` meters — `mcp.tool.invocations`, `query.executions`, `query.rejections`, `query.errors`, `query.timeouts`, `query.execution.time`, `query.rows.returned` — instrumented around each application service in `infrastructure/observability/` (FR-032; research.md §9)
-- [ ] T063 [P] Create `Dockerfile` at repository root (multi-stage Maven build → JRE 21 runtime image), accepting all configuration via environment variables only (FR-037)
-- [ ] T064 [P] Create `docker-compose.yml` at repository root wiring the application container's environment variables (and, optionally, a local `gvenzl/oracle-free` container for manual end-to-end testing)
-- [ ] T065 [P] Write `README.md` covering architecture (with Mermaid diagrams), the four MCP tools, the security model, SQL validation strategy, Oracle configuration, environment variables, local run, Docker run, testing, MCP client configuration, and known limitations (constitution Principle XVIII)
-- [ ] T066 Execute the full [quickstart.md](./quickstart.md) walkthrough (steps 1–7) end-to-end, confirming SC-001 through SC-007
-- [ ] T067 Run `./mvnw clean verify` and confirm the complete automated test suite (unit + Testcontainers integration) passes with no manual intervention (SC-008)
+- [X] T061 [P] Implement a custom Oracle `HealthIndicator` layered on Actuator's `db` health contributor in `infrastructure/observability/OracleHealthIndicator.java`, exposed at `/actuator/health` (FR-031)
+- [X] T062 [P] Wire Micrometer `Counter`/`Timer` meters — `mcp.tool.invocations`, `query.executions`, `query.rejections`, `query.errors`, `query.timeouts`, `query.execution.time`, `query.rows.returned` — instrumented around each application service in `infrastructure/observability/` (FR-032; research.md §9)
+- [X] T063 [P] Create `Dockerfile` at repository root (multi-stage Maven build → JRE 21 runtime image), accepting all configuration via environment variables only (FR-037)
+- [X] T064 [P] Create `docker-compose.yml` at repository root wiring the application container's environment variables (and, optionally, a local `gvenzl/oracle-free` container for manual end-to-end testing)
+- [X] T065 [P] Write `README.md` covering architecture (with Mermaid diagrams), the four MCP tools, the security model, SQL validation strategy, Oracle configuration, environment variables, local run, Docker run, testing, MCP client configuration, and known limitations (constitution Principle XVIII)
+- [ ] T066 Execute the full [quickstart.md](./quickstart.md) walkthrough (steps 1–7) end-to-end, confirming SC-001 through SC-007 — **not run**: requires a live Oracle instance and a connected MCP client, unavailable in this sandbox; run manually.
+- [ ] T067 Run `./mvnw clean verify` and confirm the complete automated test suite (unit + Testcontainers integration) passes with no manual intervention (SC-008) — unit suite (148 tests) verified green here; the Testcontainers-backed `*IT` suite could not run (no Docker in this sandbox). Added the missing `maven-failsafe-plugin` binding so `*IT` tests now actually execute during `verify` (previously silently never ran) — re-run `./mvnw clean verify` with Docker available to confirm.
 
 ---
 
