@@ -2,6 +2,7 @@ package com.vdev.mcp_oracle.application.service;
 
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.MetadataPort;
 import com.vdev.mcp_oracle.application.port.out.QueryExecutionPort;
 import com.vdev.mcp_oracle.domain.exception.UnauthorizedSchemaException;
@@ -28,6 +29,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,6 +58,7 @@ class AuditContentTest {
     private QueryExecutionPort queryExecutionPort;
     private AccessPolicyProvider accessPolicyProvider;
     private AuditPort auditPort;
+    private ConnectionManagementPort connectionManagementPort;
     private OracleSecurityProperties securityProperties;
     private IdentifierValidator identifierValidator;
     private SqlValidator sqlValidator;
@@ -69,20 +74,24 @@ class AuditContentTest {
         queryExecutionPort = mock(QueryExecutionPort.class);
         accessPolicyProvider = mock(AccessPolicyProvider.class);
         auditPort = mock(AuditPort.class);
+        connectionManagementPort = mock(ConnectionManagementPort.class);
+        when(connectionManagementPort.getActiveConnectionId()).thenReturn(Optional.of("default"));
+        when(connectionManagementPort.exists("default")).thenReturn(true);
+
         securityProperties = new OracleSecurityProperties();
         identifierValidator = new IdentifierValidator();
         sqlValidator = mock(SqlValidator.class);
 
-        listTablesService = new ListTablesService(metadataPort, accessPolicyProvider, auditPort);
-        describeTableService = new DescribeTableService(metadataPort, accessPolicyProvider, auditPort, identifierValidator);
-        findColumnsService = new FindColumnsService(metadataPort, accessPolicyProvider, auditPort, identifierValidator);
-        executeQueryService = new ExecuteQueryService(sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort);
+        listTablesService = new ListTablesService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort);
+        describeTableService = new DescribeTableService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort, identifierValidator);
+        findColumnsService = new FindColumnsService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort, identifierValidator);
+        executeQueryService = new ExecuteQueryService(sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort, connectionManagementPort);
     }
 
     private void assertRequiredFieldsPresent(QueryAuditEvent event, String expectedTool) {
         assertNotNull(event.timestamp());
         assertEquals(expectedTool, event.tool());
-        // allowed/success/rowCount/errorType are primitives or asserted per-scenario below.
+        assertEquals("default", event.connectionId());
     }
 
     @Nested
@@ -93,7 +102,7 @@ class AuditContentTest {
         void allowedInvocation_emitsAuditEventWithRequiredFields() {
             AccessPolicy policy = new AccessPolicy(Set.of("HR"), Collections.emptySet(), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTables(Set.of("HR"))).thenReturn(List.of(new TableInfo("HR", "EMPLOYEES")));
+            when(metadataPort.findTables(any(), eq(Set.of("HR")))).thenReturn(List.of(new TableInfo("HR", "EMPLOYEES")));
 
             listTablesService.listTables();
 
@@ -132,7 +141,7 @@ class AuditContentTest {
         void allowedInvocation_emitsAuditEventWithRequiredFields() {
             AccessPolicy policy = new AccessPolicy(Set.of("APP"), Collections.emptySet(), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTablesByColumn("EMAIL")).thenReturn(List.of(new TableInfo("APP", "USERS")));
+            when(metadataPort.findTablesByColumn(any(), eq("EMAIL"))).thenReturn(List.of(new TableInfo("APP", "USERS")));
 
             findColumnsService.findColumns("EMAIL");
 
@@ -150,7 +159,7 @@ class AuditContentTest {
         void blockedInvocation_deniedTable_stillEmitsAuditEvent() {
             AccessPolicy policy = new AccessPolicy(Set.of("HR"), Set.of("HR.SALARIES"), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTablesByColumn("SALARY")).thenReturn(List.of(new TableInfo("HR", "SALARIES")));
+            when(metadataPort.findTablesByColumn(any(), eq("SALARY"))).thenReturn(List.of(new TableInfo("HR", "SALARIES")));
 
             findColumnsService.findColumns("SALARY");
 
@@ -173,7 +182,7 @@ class AuditContentTest {
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
             TableMetadata metadata = new TableMetadata("APP", "CUSTOMERS",
                     List.of(new ColumnMetadata("ID", "NUMBER", 22, false, 1)));
-            when(metadataPort.describeTable("APP", "CUSTOMERS")).thenReturn(java.util.Optional.of(metadata));
+            when(metadataPort.describeTable(any(), eq("APP"), eq("CUSTOMERS"))).thenReturn(java.util.Optional.of(metadata));
 
             describeTableService.describeTable("APP", "CUSTOMERS");
 
@@ -225,7 +234,7 @@ class AuditContentTest {
                     List.of(new QueryRow(Collections.singletonMap("SALARY", SENSITIVE_VALUE))),
                     new QueryExecutionMetadata(1, false, 7L)
             );
-            when(queryExecutionPort.execute(sql, securityProperties.getMaxRows(), securityProperties.getTimeoutSeconds(), policy))
+            when(queryExecutionPort.execute(any(), eq(sql), eq(securityProperties.getMaxRows()), eq(securityProperties.getTimeoutSeconds()), eq(policy)))
                     .thenReturn(result);
 
             executeQueryService.execute(new Query(sql));

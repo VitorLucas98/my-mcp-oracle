@@ -13,7 +13,7 @@ public class LoggingAuditAdapter implements AuditPort {
 
     @Override
     public void logEvent(QueryAuditEvent event) {
-        log.info("Query Audit - tool={}, allowed={}, queryHash={}, executionTimeMillis={}, rowCount={}, success={}, errorType={}",
-                event.tool(), event.allowed(), event.queryHash(), event.executionTimeMillis(), event.rowCount(), event.success(), event.errorType());
+        log.info("Query Audit - tool={}, connectionId={}, allowed={}, queryHash={}, executionTimeMillis={}, rowCount={}, success={}, errorType={}",
+                event.tool(), event.connectionId(), event.allowed(), event.queryHash(), event.executionTimeMillis(), event.rowCount(), event.success(), event.errorType());
     }
 }

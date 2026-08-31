@@ -4,11 +4,13 @@ import com.vdev.mcp_oracle.adapter.out.oracle.mapping.QueryResultMapper;
 import com.vdev.mcp_oracle.application.port.out.QueryExecutionPort;
 import com.vdev.mcp_oracle.domain.exception.OracleQueryException;
 import com.vdev.mcp_oracle.domain.exception.QueryTimeoutException;
+import com.vdev.mcp_oracle.domain.model.ConnectionContext;
 import com.vdev.mcp_oracle.domain.model.QueryColumn;
 import com.vdev.mcp_oracle.domain.model.QueryExecutionMetadata;
 import com.vdev.mcp_oracle.domain.model.QueryResult;
 import com.vdev.mcp_oracle.domain.model.QueryRow;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
+import com.vdev.mcp_oracle.infrastructure.connection.DataSourceResolver;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
@@ -22,23 +24,25 @@ import java.util.List;
 
 /**
  * Executes an already-validated, already-authorized {@code SELECT} via JDBC.
+ * Resolves the {@link DataSource} dynamically for the requested {@link ConnectionContext}.
  * Row/timeout limits are enforced at the {@link PreparedStatement} layer
  * (research.md §6-7) rather than by rewriting the validated SQL text.
  */
 @Component
 public class OracleQueryAdapter implements QueryExecutionPort {
 
-    private final DataSource dataSource;
+    private final DataSourceResolver dataSourceResolver;
     private final QueryResultMapper queryResultMapper;
 
-    public OracleQueryAdapter(DataSource dataSource, QueryResultMapper queryResultMapper) {
-        this.dataSource = dataSource;
+    public OracleQueryAdapter(DataSourceResolver dataSourceResolver, QueryResultMapper queryResultMapper) {
+        this.dataSourceResolver = dataSourceResolver;
         this.queryResultMapper = queryResultMapper;
     }
 
     @Override
-    public QueryResult execute(String sql, int maxRows, int timeoutSeconds, AccessPolicy accessPolicy) {
+    public QueryResult execute(ConnectionContext context, String sql, int maxRows, int timeoutSeconds, AccessPolicy accessPolicy) {
         long startTime = System.currentTimeMillis();
+        DataSource dataSource = dataSourceResolver.resolve(context.connectionId());
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {

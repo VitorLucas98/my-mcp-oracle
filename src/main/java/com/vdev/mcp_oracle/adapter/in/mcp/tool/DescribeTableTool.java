@@ -32,7 +32,8 @@ public class DescribeTableTool {
                 throw new InvalidToolInputException("table", "Table name must be non-blank");
             }
             
-            Optional<TableMetadata> metadataOpt = describeTableUseCase.describeTable(request.schema(), request.table());
+            Optional<TableMetadata> metadataOpt = describeTableUseCase.describeTable(
+                    request.connectionId(), request.schema(), request.table());
             if (metadataOpt.isEmpty()) {
                 return DescribeTableResponse.failure(errorMapper.mapNotFound());
             }

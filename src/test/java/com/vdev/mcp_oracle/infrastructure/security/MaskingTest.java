@@ -3,6 +3,7 @@ package com.vdev.mcp_oracle.infrastructure.security;
 import com.vdev.mcp_oracle.adapter.out.oracle.mapping.QueryResultMapper;
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.QueryExecutionPort;
 import com.vdev.mcp_oracle.application.service.ExecuteQueryService;
 import com.vdev.mcp_oracle.domain.model.Query;
@@ -20,11 +21,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -71,8 +75,6 @@ class MaskingTest {
 
     @Test
     void mapRow_caseInsensitiveMaskedColumnConfiguration_stillMasks() throws SQLException {
-        // AccessPolicy.isColumnMasked normalizes the *incoming* column name for comparison;
-        // the configured set itself is normalized once upstream by ConfiguredAccessPolicyProvider.
         QueryResultMapper mapper = new QueryResultMapper(new FixedPlaceholderMaskingStrategy());
         List<QueryColumn> columns = List.of(new QueryColumn("Email", "VARCHAR"));
         AccessPolicy policy = new AccessPolicy(Set.of("APP"), Collections.emptySet(), Set.of("EMAIL"));
@@ -110,6 +112,9 @@ class MaskingTest {
         QueryExecutionPort queryExecutionPort = mock(QueryExecutionPort.class);
         AccessPolicyProvider accessPolicyProvider = mock(AccessPolicyProvider.class);
         AuditPort auditPort = mock(AuditPort.class);
+        ConnectionManagementPort connectionManagementPort = mock(ConnectionManagementPort.class);
+        when(connectionManagementPort.getActiveConnectionId()).thenReturn(Optional.of("default"));
+        when(connectionManagementPort.exists("default")).thenReturn(true);
         OracleSecurityProperties securityProperties = new OracleSecurityProperties();
 
         AccessPolicy policy = new AccessPolicy(Set.of("APP"), Collections.emptySet(), Set.of("EMAIL"));
@@ -121,11 +126,11 @@ class MaskingTest {
                 new QueryExecutionMetadata(1, false, 5L)
         );
         String sql = "SELECT email FROM app.customers";
-        when(queryExecutionPort.execute(sql, securityProperties.getMaxRows(), securityProperties.getTimeoutSeconds(), policy))
+        when(queryExecutionPort.execute(any(), eq(sql), eq(securityProperties.getMaxRows()), eq(securityProperties.getTimeoutSeconds()), eq(policy)))
                 .thenReturn(alreadyMasked);
 
         ExecuteQueryService service = new ExecuteQueryService(
-                sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort);
+                sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort, connectionManagementPort);
 
         QueryResult result = service.execute(new Query(sql));
 

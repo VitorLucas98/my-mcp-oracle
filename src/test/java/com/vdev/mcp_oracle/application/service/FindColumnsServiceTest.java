@@ -2,6 +2,7 @@ package com.vdev.mcp_oracle.application.service;
 
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.MetadataPort;
 import com.vdev.mcp_oracle.domain.exception.InvalidToolInputException;
 import com.vdev.mcp_oracle.domain.model.TableInfo;
@@ -11,10 +12,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -25,6 +28,7 @@ class FindColumnsServiceTest {
     private MetadataPort metadataPort;
     private AccessPolicyProvider accessPolicyProvider;
     private AuditPort auditPort;
+    private ConnectionManagementPort connectionManagementPort;
     private FindColumnsService findColumnsService;
 
     @BeforeEach
@@ -32,7 +36,11 @@ class FindColumnsServiceTest {
         metadataPort = mock(MetadataPort.class);
         accessPolicyProvider = mock(AccessPolicyProvider.class);
         auditPort = mock(AuditPort.class);
-        findColumnsService = new FindColumnsService(metadataPort, accessPolicyProvider, auditPort);
+        connectionManagementPort = mock(ConnectionManagementPort.class);
+        when(connectionManagementPort.getActiveConnectionId()).thenReturn(Optional.of("default"));
+        when(connectionManagementPort.exists("default")).thenReturn(true);
+
+        findColumnsService = new FindColumnsService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort);
     }
 
     /**
@@ -43,7 +51,7 @@ class FindColumnsServiceTest {
         AccessPolicy policy = new AccessPolicy(Set.of("APP"), Collections.emptySet(), Collections.emptySet());
         when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
 
-        when(metadataPort.findTablesByColumn("EMPLOYEE_ID")).thenReturn(List.of(
+        when(metadataPort.findTablesByColumn(any(), eq("EMPLOYEE_ID"))).thenReturn(List.of(
                 new TableInfo("APP", "CONTRACTS"),
                 new TableInfo("APP", "CONTRACT_AMENDMENTS")
         ));
@@ -64,7 +72,7 @@ class FindColumnsServiceTest {
         AccessPolicy policy = new AccessPolicy(Set.of("APP"), Set.of("APP.SALARIES"), Collections.emptySet());
         when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
 
-        when(metadataPort.findTablesByColumn("SALARY_AMOUNT")).thenReturn(List.of(
+        when(metadataPort.findTablesByColumn(any(), eq("SALARY_AMOUNT"))).thenReturn(List.of(
                 new TableInfo("APP", "SALARIES") // denied
         ));
 
@@ -76,9 +84,6 @@ class FindColumnsServiceTest {
 
     /**
      * US4.3 — Case-insensitive search matches consistently.
-     * The service passes the column name as-is to the port; the adapter does the
-     * UPPER(column_name) = UPPER(?) comparison. From the service's perspective,
-     * both "employee_id" and "EMPLOYEE_ID" should produce the same result.
      */
     @Test
     void findColumns_caseInsensitiveSearch_matchesConsistently() {
@@ -86,8 +91,8 @@ class FindColumnsServiceTest {
         when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
 
         TableInfo expected = new TableInfo("HR", "EMPLOYEES");
-        when(metadataPort.findTablesByColumn("employee_id")).thenReturn(List.of(expected));
-        when(metadataPort.findTablesByColumn("EMPLOYEE_ID")).thenReturn(List.of(expected));
+        when(metadataPort.findTablesByColumn(any(), eq("employee_id"))).thenReturn(List.of(expected));
+        when(metadataPort.findTablesByColumn(any(), eq("EMPLOYEE_ID"))).thenReturn(List.of(expected));
 
         List<TableInfo> lowerResult = findColumnsService.findColumns("employee_id");
         List<TableInfo> upperResult = findColumnsService.findColumns("EMPLOYEE_ID");
@@ -104,7 +109,7 @@ class FindColumnsServiceTest {
     void findColumns_blankColumnName_throwsInvalidToolInputException() {
         assertThrows(InvalidToolInputException.class,
                 () -> findColumnsService.findColumns("   "));
-        verify(metadataPort, never()).findTablesByColumn(any());
+        verify(metadataPort, never()).findTablesByColumn(any(), any());
     }
 
     /**
@@ -114,7 +119,7 @@ class FindColumnsServiceTest {
     void findColumns_nullColumnName_throwsInvalidToolInputException() {
         assertThrows(InvalidToolInputException.class,
                 () -> findColumnsService.findColumns(null));
-        verify(metadataPort, never()).findTablesByColumn(any());
+        verify(metadataPort, never()).findTablesByColumn(any(), any());
     }
 
     /**
@@ -125,7 +130,7 @@ class FindColumnsServiceTest {
         AccessPolicy policy = new AccessPolicy(Set.of("ALLOWED"), Collections.emptySet(), Collections.emptySet());
         when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
 
-        when(metadataPort.findTablesByColumn("COL")).thenReturn(List.of(
+        when(metadataPort.findTablesByColumn(any(), eq("COL"))).thenReturn(List.of(
                 new TableInfo("ALLOWED", "TABLE_A"),
                 new TableInfo("FORBIDDEN", "TABLE_B")
         ));
@@ -145,7 +150,7 @@ class FindColumnsServiceTest {
                 () -> findColumnsService.findColumns("NR_GTM; DROP TABLE USERS"));
         assertThrows(InvalidToolInputException.class,
                 () -> findColumnsService.findColumns("\"NR_GTM\""));
-        verify(metadataPort, never()).findTablesByColumn(any());
+        verify(metadataPort, never()).findTablesByColumn(any(), any());
     }
 
     /**
@@ -155,7 +160,7 @@ class FindColumnsServiceTest {
     void findColumns_auditEventAlwaysEmitted() {
         AccessPolicy policy = new AccessPolicy(Set.of("HR"), Collections.emptySet(), Collections.emptySet());
         when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-        when(metadataPort.findTablesByColumn(any())).thenReturn(Collections.emptyList());
+        when(metadataPort.findTablesByColumn(any(), any())).thenReturn(Collections.emptyList());
 
         findColumnsService.findColumns("SOME_COL");
 

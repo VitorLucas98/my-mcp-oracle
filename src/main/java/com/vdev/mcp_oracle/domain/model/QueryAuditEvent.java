@@ -14,10 +14,24 @@ import java.time.Instant;
 public record QueryAuditEvent(
     Instant timestamp,
     String tool,
+    String connectionId,
     boolean allowed,
     String queryHash,
     long executionTimeMillis,
     int rowCount,
     boolean success,
     String errorType
-) {}
+) {
+    public QueryAuditEvent(
+        Instant timestamp,
+        String tool,
+        boolean allowed,
+        String queryHash,
+        long executionTimeMillis,
+        int rowCount,
+        boolean success,
+        String errorType
+    ) {
+        this(timestamp, tool, null, allowed, queryHash, executionTimeMillis, rowCount, success, errorType);
+    }
+}

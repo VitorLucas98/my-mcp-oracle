@@ -25,6 +25,8 @@ import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -32,11 +34,6 @@ import static org.mockito.Mockito.when;
  * Verifies that no client-facing response from any of the four tools, success
  * or error, ever surfaces credentials, connection strings, or stack traces
  * (SC-005; spec Acceptance Scenario US6.5; FR-025, FR-026).
- *
- * <p>Each test simulates an underlying failure whose real detail (a raw
- * {@link SQLException} message, or an entirely unexpected exception) carries
- * exactly the kind of sensitive content that must never reach the client, then
- * asserts the mapped {@link ErrorResponse#message()} contains none of it.
  */
 class ErrorSafetyTest {
 
@@ -66,7 +63,7 @@ class ErrorSafetyTest {
     @Test
     void listTables_databaseFailure_returnsSafeError() {
         ListTablesUseCase useCase = mock(ListTablesUseCase.class);
-        when(useCase.listTables()).thenThrow(
+        when(useCase.listTables(any())).thenThrow(
                 new OracleQueryException("Failed to list tables", new SQLException(SENSITIVE_SQL_EXCEPTION_MESSAGE)));
         ListTablesTool tool = new ListTablesTool(useCase, new ExceptionToErrorMapper());
 
@@ -78,7 +75,7 @@ class ErrorSafetyTest {
     @Test
     void listTables_unexpectedFailure_returnsSafeError() {
         ListTablesUseCase useCase = mock(ListTablesUseCase.class);
-        when(useCase.listTables()).thenThrow(new RuntimeException(SENSITIVE_UNEXPECTED_MESSAGE));
+        when(useCase.listTables(any())).thenThrow(new RuntimeException(SENSITIVE_UNEXPECTED_MESSAGE));
         ListTablesTool tool = new ListTablesTool(useCase, new ExceptionToErrorMapper());
 
         ListTablesResponse response = tool.listTables();
@@ -89,7 +86,7 @@ class ErrorSafetyTest {
     @Test
     void describeTable_databaseFailure_returnsSafeError() {
         DescribeTableUseCase useCase = mock(DescribeTableUseCase.class);
-        when(useCase.describeTable("APP", "CUSTOMERS")).thenThrow(
+        when(useCase.describeTable(any(), any(), any())).thenThrow(
                 new OracleQueryException("Failed to describe table", new SQLException(SENSITIVE_SQL_EXCEPTION_MESSAGE)));
         DescribeTableTool tool = new DescribeTableTool(useCase, new ExceptionToErrorMapper());
 
@@ -101,7 +98,7 @@ class ErrorSafetyTest {
     @Test
     void describeTable_unexpectedFailure_returnsSafeError() {
         DescribeTableUseCase useCase = mock(DescribeTableUseCase.class);
-        when(useCase.describeTable("APP", "CUSTOMERS")).thenThrow(new RuntimeException(SENSITIVE_UNEXPECTED_MESSAGE));
+        when(useCase.describeTable(any(), any(), any())).thenThrow(new RuntimeException(SENSITIVE_UNEXPECTED_MESSAGE));
         DescribeTableTool tool = new DescribeTableTool(useCase, new ExceptionToErrorMapper());
 
         DescribeTableResponse response = tool.describeTable(new DescribeTableRequest("APP", "CUSTOMERS"));
@@ -112,7 +109,7 @@ class ErrorSafetyTest {
     @Test
     void findColumns_databaseFailure_returnsSafeError() {
         FindColumnsUseCase useCase = mock(FindColumnsUseCase.class);
-        when(useCase.findColumns("EMAIL")).thenThrow(
+        when(useCase.findColumns(any(), any())).thenThrow(
                 new OracleQueryException("Failed to find columns", new SQLException(SENSITIVE_SQL_EXCEPTION_MESSAGE)));
         FindColumnsTool tool = new FindColumnsTool(useCase, new ExceptionToErrorMapper());
 
@@ -124,7 +121,7 @@ class ErrorSafetyTest {
     @Test
     void findColumns_unexpectedFailure_returnsSafeError() {
         FindColumnsUseCase useCase = mock(FindColumnsUseCase.class);
-        when(useCase.findColumns("EMAIL")).thenThrow(new RuntimeException(SENSITIVE_UNEXPECTED_MESSAGE));
+        when(useCase.findColumns(any(), any())).thenThrow(new RuntimeException(SENSITIVE_UNEXPECTED_MESSAGE));
         FindColumnsTool tool = new FindColumnsTool(useCase, new ExceptionToErrorMapper());
 
         FindColumnsResponse response = tool.findColumns(new FindColumnsRequest("EMAIL"));
@@ -136,7 +133,7 @@ class ErrorSafetyTest {
     void executeQuery_databaseFailure_returnsSafeError() {
         String sql = "SELECT * FROM app.customers";
         ExecuteQueryUseCase useCase = mock(ExecuteQueryUseCase.class);
-        when(useCase.execute(new com.vdev.mcp_oracle.domain.model.Query(sql))).thenThrow(
+        when(useCase.execute(any(), any())).thenThrow(
                 new OracleQueryException("Failed to execute query", new SQLException(SENSITIVE_SQL_EXCEPTION_MESSAGE)));
         ExecuteQueryTool tool = new ExecuteQueryTool(useCase, new ExceptionToErrorMapper());
 
@@ -149,7 +146,7 @@ class ErrorSafetyTest {
     void executeQuery_timeout_returnsSafeError() {
         String sql = "SELECT * FROM app.customers";
         ExecuteQueryUseCase useCase = mock(ExecuteQueryUseCase.class);
-        when(useCase.execute(new com.vdev.mcp_oracle.domain.model.Query(sql)))
+        when(useCase.execute(any(), any()))
                 .thenThrow(new QueryTimeoutException(30, new SQLException(SENSITIVE_SQL_EXCEPTION_MESSAGE)));
         ExecuteQueryTool tool = new ExecuteQueryTool(useCase, new ExceptionToErrorMapper());
 
@@ -162,7 +159,7 @@ class ErrorSafetyTest {
     void executeQuery_unexpectedFailure_returnsSafeError() {
         String sql = "SELECT * FROM app.customers";
         ExecuteQueryUseCase useCase = mock(ExecuteQueryUseCase.class);
-        when(useCase.execute(new com.vdev.mcp_oracle.domain.model.Query(sql)))
+        when(useCase.execute(any(), any()))
                 .thenThrow(new RuntimeException(SENSITIVE_UNEXPECTED_MESSAGE));
         ExecuteQueryTool tool = new ExecuteQueryTool(useCase, new ExceptionToErrorMapper());
 

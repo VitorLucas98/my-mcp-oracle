@@ -3,8 +3,12 @@ package com.vdev.mcp_oracle.adapter.out.oracle.query;
 import com.vdev.mcp_oracle.adapter.in.mcp.contract.ExecuteQueryRequest;
 import com.vdev.mcp_oracle.adapter.in.mcp.contract.ExecuteQueryResponse;
 import com.vdev.mcp_oracle.adapter.in.mcp.tool.ExecuteQueryTool;
+import com.vdev.mcp_oracle.domain.model.ConnectionProfile;
+import com.vdev.mcp_oracle.domain.model.Secret;
+import com.vdev.mcp_oracle.infrastructure.connection.ConnectionManager;
 import com.vdev.mcp_oracle.infrastructure.exception.ErrorCode;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,18 +54,30 @@ class QueryTimeoutIT {
     @Autowired
     private ExecuteQueryTool executeQueryTool;
 
+    @Autowired
+    private ConnectionManager connectionManager;
+
     @BeforeAll
     static void setup(@Autowired JdbcTemplate jdbcTemplate) {
         jdbcTemplate.execute("CREATE TABLE query_timeout_it (id NUMBER)");
         jdbcTemplate.execute("INSERT INTO query_timeout_it VALUES (1)");
     }
 
+    @BeforeEach
+    void initProfile() {
+        if (!connectionManager.exists("default")) {
+            connectionManager.register(
+                    new ConnectionProfile("default", "Default", null, null, null, null,
+                            oracle.getJdbcUrl(), oracle.getUsername(), "TESTUSER", null),
+                    Secret.of(oracle.getPassword())
+            );
+            connectionManager.activate("default");
+        }
+    }
+
     @Test
     @Timeout(value = 30, unit = TimeUnit.SECONDS)
     void executeQuery_slowQuery_returnsQueryTimeoutErrorWithoutHangingOrCrashing() {
-        // LEVEL <= 100000 matches OracleQueryAdapterIT's proven-safe volume: high enough that
-        // the JDBC-level timeout (set to 1s below) fires well before completion, but low enough
-        // to avoid ORA-30009 (CONNECT BY out of memory), which a much larger bound triggers.
         String slowSql = "SELECT COUNT(*) FROM "
                 + "(SELECT 1 FROM testuser.query_timeout_it CONNECT BY LEVEL <= 100000) a, "
                 + "(SELECT 1 FROM testuser.query_timeout_it CONNECT BY LEVEL <= 100000) b";

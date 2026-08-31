@@ -12,5 +12,13 @@ public record DescribeTableRequest(
     String schema,
 
     @JsonPropertyDescription("Table name, matched case-insensitively.")
-    String table
-) {}
+    String table,
+
+    @Nullable
+    @JsonPropertyDescription("Selects which registered Oracle connection profile this call targets. When omitted, uses the active connection.")
+    String connectionId
+) {
+    public DescribeTableRequest(String schema, String table) {
+        this(schema, table, null);
+    }
+}

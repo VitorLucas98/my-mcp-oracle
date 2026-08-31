@@ -2,21 +2,22 @@ package com.vdev.mcp_oracle.application.service;
 
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.MetadataPort;
 import com.vdev.mcp_oracle.domain.model.TableInfo;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 class ListTablesServiceTest {
@@ -24,6 +25,7 @@ class ListTablesServiceTest {
     private MetadataPort metadataPort;
     private AccessPolicyProvider accessPolicyProvider;
     private AuditPort auditPort;
+    private ConnectionManagementPort connectionManagementPort;
     private ListTablesService listTablesService;
 
     @BeforeEach
@@ -31,7 +33,11 @@ class ListTablesServiceTest {
         metadataPort = mock(MetadataPort.class);
         accessPolicyProvider = mock(AccessPolicyProvider.class);
         auditPort = mock(AuditPort.class);
-        listTablesService = new ListTablesService(metadataPort, accessPolicyProvider, auditPort);
+        connectionManagementPort = mock(ConnectionManagementPort.class);
+        when(connectionManagementPort.getActiveConnectionId()).thenReturn(Optional.of("default"));
+        when(connectionManagementPort.exists("default")).thenReturn(true);
+
+        listTablesService = new ListTablesService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort);
     }
 
     @Test
@@ -39,9 +45,9 @@ class ListTablesServiceTest {
         AccessPolicy policy = new AccessPolicy(Set.of("HR"), Collections.emptySet(), Collections.emptySet());
         when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
 
-        when(metadataPort.findTables(Set.of("HR"))).thenReturn(List.of(
+        when(metadataPort.findTables(any(), eq(Set.of("HR")))).thenReturn(List.of(
                 new TableInfo("HR", "EMPLOYEES"),
-                new TableInfo("FINANCE", "INVOICES") // Should be filtered out by policy, though port shouldn't return it
+                new TableInfo("FINANCE", "INVOICES") // Should be filtered out by policy
         ));
 
         List<TableInfo> result = listTablesService.listTables();
@@ -58,7 +64,7 @@ class ListTablesServiceTest {
         AccessPolicy policy = new AccessPolicy(Set.of("HR"), Set.of("HR.SALARIES"), Collections.emptySet());
         when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
 
-        when(metadataPort.findTables(Set.of("HR"))).thenReturn(List.of(
+        when(metadataPort.findTables(any(), eq(Set.of("HR")))).thenReturn(List.of(
                 new TableInfo("HR", "EMPLOYEES"),
                 new TableInfo("HR", "SALARIES") // Denied
         ));
@@ -77,6 +83,6 @@ class ListTablesServiceTest {
         List<TableInfo> result = listTablesService.listTables();
 
         assertTrue(result.isEmpty());
-        verify(metadataPort, never()).findTables(any());
+        verify(metadataPort, never()).findTables(any(), any());
     }
 }

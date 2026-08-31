@@ -1,9 +1,14 @@
 package com.vdev.mcp_oracle.adapter.out.oracle.query;
 
 import com.vdev.mcp_oracle.domain.exception.QueryTimeoutException;
+import com.vdev.mcp_oracle.domain.model.ConnectionContext;
+import com.vdev.mcp_oracle.domain.model.ConnectionProfile;
 import com.vdev.mcp_oracle.domain.model.QueryResult;
+import com.vdev.mcp_oracle.domain.model.Secret;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
+import com.vdev.mcp_oracle.infrastructure.connection.ConnectionManager;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,6 +47,11 @@ public class OracleQueryAdapterIT {
     @Autowired
     private OracleQueryAdapter adapter;
 
+    @Autowired
+    private ConnectionManager connectionManager;
+
+    private final ConnectionContext context = new ConnectionContext("default");
+
     private static final AccessPolicy POLICY =
             new AccessPolicy(Set.of("TESTUSER"), Collections.emptySet(), Collections.emptySet());
 
@@ -55,10 +65,22 @@ public class OracleQueryAdapterIT {
         jdbcTemplate.execute("INSERT INTO query_adapter_it VALUES (5, 'Erin')");
     }
 
+    @BeforeEach
+    void initProfile() {
+        if (!connectionManager.exists("default")) {
+            connectionManager.register(
+                    new ConnectionProfile("default", "Default", null, null, null, null,
+                            oracle.getJdbcUrl(), oracle.getUsername(), "TESTUSER", null),
+                    Secret.of(oracle.getPassword())
+            );
+            connectionManager.activate("default");
+        }
+    }
+
     @Test
     void execute_validSelect_returnsStructuredRows() {
         QueryResult result = adapter.execute(
-                "SELECT id, name FROM query_adapter_it ORDER BY id", 100, 30, POLICY);
+                context, "SELECT id, name FROM query_adapter_it ORDER BY id", 100, 30, POLICY);
 
         assertEquals(2, result.columns().size());
         assertEquals(5, result.rows().size());
@@ -73,7 +95,7 @@ public class OracleQueryAdapterIT {
     @Test
     void execute_resultExceedingMaxRows_truncatedWithResultLimitedTrue() {
         QueryResult result = adapter.execute(
-                "SELECT id, name FROM query_adapter_it ORDER BY id", 3, 30, POLICY);
+                context, "SELECT id, name FROM query_adapter_it ORDER BY id", 3, 30, POLICY);
 
         assertEquals(3, result.rows().size());
         assertEquals(3, result.metadata().rowCount());
@@ -86,6 +108,6 @@ public class OracleQueryAdapterIT {
                 + "(SELECT 1 FROM DUAL CONNECT BY LEVEL <= 100000) a, "
                 + "(SELECT 1 FROM DUAL CONNECT BY LEVEL <= 100000) b";
 
-        assertThrows(QueryTimeoutException.class, () -> adapter.execute(slowSql, 100, 1, POLICY));
+        assertThrows(QueryTimeoutException.class, () -> adapter.execute(context, slowSql, 100, 1, POLICY));
     }
 }

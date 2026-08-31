@@ -21,7 +21,8 @@ public class ConnectionManagementService implements
         UpdateConnectionUseCase,
         RemoveConnectionUseCase,
         ListConnectionsUseCase,
-        TestConnectionUseCase {
+        TestConnectionUseCase,
+        ActivateConnectionUseCase {
 
     private static final Pattern ID_PATTERN = Pattern.compile("^[a-zA-Z0-9_-]{1,64}$");
 
@@ -102,6 +103,15 @@ public class ConnectionManagementService implements
         validateConnectionAddressing(profile);
 
         return connectionManagementPort.test(profile, secret);
+    }
+
+    @Override
+    public void activateConnection(String connectionId) {
+        validateIdentifier(connectionId);
+        if (!connectionManagementPort.exists(connectionId)) {
+            throw new ConnectionNotFoundException(connectionId);
+        }
+        connectionManagementPort.activate(connectionId);
     }
 
     private void validateIdentifier(String id) {

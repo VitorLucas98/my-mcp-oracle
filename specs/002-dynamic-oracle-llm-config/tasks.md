@@ -83,18 +83,18 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 ### Tests for User Story 2
 
-- [ ] T022 [P] [US2] Unit test dynamic routing in `src/test/java/com/vdev/mcp_oracle/application/service/DynamicRoutingExecutionServiceTest.java` verifying `ConnectionContext` resolution from explicit parameter or active fallback, and `ConnectionNotFoundException` / `ConnectionNotAvailableException` handling
+- [X] T022 [P] [US2] Unit test dynamic routing in `src/test/java/com/vdev/mcp_oracle/application/service/DynamicRoutingExecutionServiceTest.java` verifying `ConnectionContext` resolution from explicit parameter or active fallback, and `ConnectionNotFoundException` / `ConnectionNotAvailableException` handling
 
 ### Implementation for User Story 2
 
-- [ ] T023 [P] [US2] Define `ActivateConnectionUseCase` in `src/main/java/com/vdev/mcp_oracle/application/port/in/ActivateConnectionUseCase.java` and implement activation logic in `src/main/java/com/vdev/mcp_oracle/application/service/ConnectionManagementService.java`
-- [ ] T024 [P] [US2] Create `ActivateConnectionRequest`/`ActivateConnectionResponse` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/ActivateConnectionRequest.java` and implement `ActivateConnectionTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/ActivateConnectionTool.java`
-- [ ] T025 [US2] Update `MetadataPort` and `QueryExecutionPort` in `src/main/java/com/vdev/mcp_oracle/application/port/out/` to accept `ConnectionContext` parameter on all methods
-- [ ] T026 [US2] Refactor `OracleMetadataAdapter` and `OracleQueryAdapter` in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/` to resolve `DataSource` dynamically via `DataSourceResolver` using `ConnectionContext.connectionId()` per invocation
-- [ ] T027 [US2] Update application services `ListTablesService`, `DescribeTableService`, `FindColumnsService`, `ExecuteQueryService` in `src/main/java/com/vdev/mcp_oracle/application/service/` to resolve `ConnectionContext` and pass it to output ports
-- [ ] T028 [P] [US2] Update existing MCP tool request contracts (`ListTablesRequest` [new], `DescribeTableRequest`, `FindColumnsRequest`, `ExecuteQueryRequest`) in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/` to add optional `connectionId` field (contracts/existing_tools_addendum.md)
-- [ ] T029 [US2] Update existing MCP tools `ListTablesTool`, `DescribeTableTool`, `FindColumnsTool`, `ExecuteQueryTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/` to forward `connectionId` to use-case calls
-- [ ] T030 [US2] Integration test `MultiDatabaseRoutingIT` in `src/test/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/MultiDatabaseRoutingIT.java` using two Testcontainers Oracle instances verifying metadata and query isolation across profiles
+- [X] T023 [P] [US2] Define `ActivateConnectionUseCase` in `src/main/java/com/vdev/mcp_oracle/application/port/in/ActivateConnectionUseCase.java` and implement activation logic in `src/main/java/com/vdev/mcp_oracle/application/service/ConnectionManagementService.java`
+- [X] T024 [P] [US2] Create `ActivateConnectionRequest`/`ActivateConnectionResponse` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/ActivateConnectionRequest.java` and implement `ActivateConnectionTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/ActivateConnectionTool.java`
+- [X] T025 [US2] Update `MetadataPort` and `QueryExecutionPort` in `src/main/java/com/vdev/mcp_oracle/application/port/out/` to accept `ConnectionContext` parameter on all methods
+- [X] T026 [US2] Refactor `OracleMetadataAdapter` and `OracleQueryAdapter` in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/` to resolve `DataSource` dynamically via `DataSourceResolver` using `ConnectionContext.connectionId()` per invocation
+- [X] T027 [US2] Update application services `ListTablesService`, `DescribeTableService`, `FindColumnsService`, `ExecuteQueryService` in `src/main/java/com/vdev/mcp_oracle/application/service/` to resolve `ConnectionContext` and pass it to output ports
+- [X] T028 [P] [US2] Update existing MCP tool request contracts (`ListTablesRequest` [new], `DescribeTableRequest`, `FindColumnsRequest`, `ExecuteQueryRequest`) in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/` to add optional `connectionId` field (contracts/existing_tools_addendum.md)
+- [X] T029 [US2] Update existing MCP tools `ListTablesTool`, `DescribeTableTool`, `FindColumnsTool`, `ExecuteQueryTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/` to forward `connectionId` to use-case calls
+- [X] T030 [US2] Integration test `MultiDatabaseRoutingIT` in `src/test/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/MultiDatabaseRoutingIT.java` using two Testcontainers Oracle instances verifying metadata and query isolation across profiles
 
 **Checkpoint**: User Stories 1 and 2 are fully functional and integrated.
 

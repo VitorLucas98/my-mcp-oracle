@@ -3,8 +3,13 @@ package com.vdev.mcp_oracle.adapter.out.oracle.metadata;
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
 import com.vdev.mcp_oracle.application.service.FindColumnsService;
+import com.vdev.mcp_oracle.domain.model.ConnectionContext;
+import com.vdev.mcp_oracle.domain.model.ConnectionProfile;
+import com.vdev.mcp_oracle.domain.model.Secret;
 import com.vdev.mcp_oracle.domain.model.TableInfo;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
+import com.vdev.mcp_oracle.infrastructure.connection.ConnectionManager;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,18 +30,6 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Testcontainers integration test for {@link OracleMetadataAdapter#findTablesByColumn}
  * (task T049, spec Acceptance Scenarios US4.1–US4.3).
- *
- * <p>Scenarios tested:
- * <ul>
- *   <li><b>Multi-table match</b>: {@code EMPLOYEE_ID} exists in both {@code EMPLOYEES} and
- *       {@code CONTRACTS} → adapter returns both; service returns both when policy allows.</li>
- *   <li><b>Blocked-table exclusion</b>: {@code SALARY_AMOUNT} exists only in {@code SALARIES}
- *       (which is on the deny list) → service returns an empty list.</li>
- *   <li><b>Case-insensitivity</b>: searching for {@code employee_id} (lower-case) returns the
- *       same set of tables as {@code EMPLOYEE_ID} (upper-case).</li>
- * </ul>
- *
- * <p>The database schema is initialized from {@code init.sql} (classpath resource).
  */
 @SpringBootTest
 @Testcontainers
@@ -61,19 +54,31 @@ public class OracleMetadataAdapterFindColumnsIT {
     @Autowired
     private OracleMetadataAdapter adapter;
 
+    @Autowired
+    private ConnectionManager connectionManager;
+
     private static final AuditPort auditPort = Mockito.mock(AuditPort.class);
+    private final ConnectionContext context = new ConnectionContext("default");
+
+    @BeforeEach
+    void initProfile() {
+        if (!connectionManager.exists("default")) {
+            connectionManager.register(
+                    new ConnectionProfile("default", "Default", null, null, null, null,
+                            oracle.getJdbcUrl(), oracle.getUsername(), "TESTUSER", null),
+                    Secret.of(oracle.getPassword())
+            );
+            connectionManager.activate("default");
+        }
+    }
 
     // -------------------------------------------------------------------------
     // Adapter-level tests
     // -------------------------------------------------------------------------
 
-    /**
-     * Adapter returns all tables containing the column, regardless of policy.
-     * Both TESTUSER.EMPLOYEES and TESTUSER.CONTRACTS have EMPLOYEE_ID.
-     */
     @Test
     void adapter_findTablesByColumn_returnsAllMatchingTables() {
-        List<TableInfo> result = adapter.findTablesByColumn("EMPLOYEE_ID");
+        List<TableInfo> result = adapter.findTablesByColumn(context, "EMPLOYEE_ID");
 
         boolean hasEmployees = result.stream()
                 .anyMatch(t -> "TESTUSER".equals(t.schema()) && "EMPLOYEES".equals(t.tableName()));
@@ -84,13 +89,10 @@ public class OracleMetadataAdapterFindColumnsIT {
         assertTrue(hasContracts, "Adapter should find TESTUSER.CONTRACTS for EMPLOYEE_ID");
     }
 
-    /**
-     * US4.3 — Case-insensitive: searching in lower-case yields the same rows as upper-case.
-     */
     @Test
     void adapter_findTablesByColumn_caseInsensitive() {
-        List<TableInfo> upperResult = adapter.findTablesByColumn("EMPLOYEE_ID");
-        List<TableInfo> lowerResult = adapter.findTablesByColumn("employee_id");
+        List<TableInfo> upperResult = adapter.findTablesByColumn(context, "EMPLOYEE_ID");
+        List<TableInfo> lowerResult = adapter.findTablesByColumn(context, "employee_id");
 
         assertFalse(upperResult.isEmpty(), "Upper-case search should return results");
         assertEquals(upperResult.size(), lowerResult.size(),
@@ -107,9 +109,6 @@ public class OracleMetadataAdapterFindColumnsIT {
     // Service-level tests (adapter + AccessPolicy filter)
     // -------------------------------------------------------------------------
 
-    /**
-     * US4.1 — Multi-table match: column in several authorized tables returns all of them.
-     */
     @Test
     void service_findColumns_multiTableMatch_returnsAll() {
         AccessPolicyProvider policyProvider = () -> new AccessPolicy(
@@ -117,7 +116,7 @@ public class OracleMetadataAdapterFindColumnsIT {
                 Collections.emptySet(),
                 Collections.emptySet()
         );
-        FindColumnsService service = new FindColumnsService(adapter, policyProvider, auditPort);
+        FindColumnsService service = new FindColumnsService(adapter, policyProvider, auditPort, connectionManager);
 
         List<TableInfo> result = service.findColumns("EMPLOYEE_ID");
 
@@ -130,18 +129,14 @@ public class OracleMetadataAdapterFindColumnsIT {
         assertTrue(hasContracts, "Service should return CONTRACTS for EMPLOYEE_ID");
     }
 
-    /**
-     * US4.2 — Blocked-table exclusion: column only in a denied table → empty result.
-     */
     @Test
     void service_findColumns_columnOnlyInBlockedTable_returnsEmpty() {
-        // SALARY_AMOUNT exists only in TESTUSER.SALARIES, which is denied
         AccessPolicyProvider policyProvider = () -> new AccessPolicy(
                 Set.of("TESTUSER"),
                 Set.of("TESTUSER.SALARIES"),
                 Collections.emptySet()
         );
-        FindColumnsService service = new FindColumnsService(adapter, policyProvider, auditPort);
+        FindColumnsService service = new FindColumnsService(adapter, policyProvider, auditPort, connectionManager);
 
         List<TableInfo> result = service.findColumns("SALARY_AMOUNT");
 
@@ -149,10 +144,6 @@ public class OracleMetadataAdapterFindColumnsIT {
                 "SALARY_AMOUNT exists only in a denied table; result must be empty");
     }
 
-    /**
-     * US4.3 — Case-insensitive search at the service level: lower-case column name
-     * returns the same tables as upper-case.
-     */
     @Test
     void service_findColumns_caseInsensitive_sameResult() {
         AccessPolicyProvider policyProvider = () -> new AccessPolicy(
@@ -160,7 +151,7 @@ public class OracleMetadataAdapterFindColumnsIT {
                 Collections.emptySet(),
                 Collections.emptySet()
         );
-        FindColumnsService service = new FindColumnsService(adapter, policyProvider, auditPort);
+        FindColumnsService service = new FindColumnsService(adapter, policyProvider, auditPort, connectionManager);
 
         List<TableInfo> upper = service.findColumns("EMPLOYEE_ID");
         List<TableInfo> lower = service.findColumns("employee_id");

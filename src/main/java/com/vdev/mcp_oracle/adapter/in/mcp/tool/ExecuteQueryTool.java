@@ -28,7 +28,7 @@ public class ExecuteQueryTool {
                 throw new InvalidToolInputException("sql", "SQL statement must be non-blank");
             }
 
-            QueryResult result = executeQueryUseCase.execute(new Query(request.sql()));
+            QueryResult result = executeQueryUseCase.execute(new Query(request.sql()), request.connectionId());
             return ExecuteQueryResponse.success(result);
         } catch (Exception e) {
             return ExecuteQueryResponse.failure(errorMapper.map(e));

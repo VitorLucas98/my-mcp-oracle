@@ -1,5 +1,6 @@
 package com.vdev.mcp_oracle.adapter.in.mcp.tool;
 
+import com.vdev.mcp_oracle.adapter.in.mcp.contract.ListTablesRequest;
 import com.vdev.mcp_oracle.adapter.in.mcp.contract.ListTablesResponse;
 import com.vdev.mcp_oracle.application.port.in.ListTablesUseCase;
 import com.vdev.mcp_oracle.domain.model.TableInfo;
@@ -20,10 +21,15 @@ public class ListTablesTool {
         this.errorMapper = errorMapper;
     }
 
-    @Tool(description = "List all database tables available for querying")
     public ListTablesResponse listTables() {
+        return listTables(null);
+    }
+
+    @Tool(description = "List all database tables available for querying")
+    public ListTablesResponse listTables(ListTablesRequest request) {
         try {
-            List<TableInfo> tables = listTablesUseCase.listTables();
+            String connectionId = request != null ? request.connectionId() : null;
+            List<TableInfo> tables = listTablesUseCase.listTables(connectionId);
             return ListTablesResponse.success(tables);
         } catch (Exception e) {
             return ListTablesResponse.failure(errorMapper.map(e));

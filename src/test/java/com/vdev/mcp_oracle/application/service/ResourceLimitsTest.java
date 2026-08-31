@@ -2,6 +2,7 @@ package com.vdev.mcp_oracle.application.service;
 
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.QueryExecutionPort;
 import com.vdev.mcp_oracle.domain.exception.QueryLimitExceededException;
 import com.vdev.mcp_oracle.domain.model.Query;
@@ -22,12 +23,15 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -45,6 +49,7 @@ class ResourceLimitsTest {
     private SqlValidator sqlValidator;
     private QueryExecutionPort queryExecutionPort;
     private AccessPolicyProvider accessPolicyProvider;
+    private ConnectionManagementPort connectionManagementPort;
     private OracleSecurityProperties securityProperties;
     private AuditPort auditPort;
     private ExceptionToErrorMapper errorMapper;
@@ -55,6 +60,10 @@ class ResourceLimitsTest {
         sqlValidator = mock(SqlValidator.class);
         queryExecutionPort = mock(QueryExecutionPort.class);
         accessPolicyProvider = mock(AccessPolicyProvider.class);
+        connectionManagementPort = mock(ConnectionManagementPort.class);
+        when(connectionManagementPort.getActiveConnectionId()).thenReturn(Optional.of("default"));
+        when(connectionManagementPort.exists("default")).thenReturn(true);
+
         auditPort = mock(AuditPort.class);
         errorMapper = new ExceptionToErrorMapper();
 
@@ -64,7 +73,7 @@ class ResourceLimitsTest {
         securityProperties.setTimeoutSeconds(30);
 
         executeQueryService = new ExecuteQueryService(
-                sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort);
+                sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort, connectionManagementPort);
     }
 
     @Test
@@ -100,7 +109,7 @@ class ResourceLimitsTest {
                 List.of(new QueryRow(Collections.singletonMap("ID", 1))),
                 new QueryExecutionMetadata(1, false, 1L)
         );
-        when(queryExecutionPort.execute(exactLength, securityProperties.getMaxRows(), securityProperties.getTimeoutSeconds(), policy))
+        when(queryExecutionPort.execute(any(), eq(exactLength), eq(securityProperties.getMaxRows()), eq(securityProperties.getTimeoutSeconds()), eq(policy)))
                 .thenReturn(expected);
 
         QueryResult result = executeQueryService.execute(new Query(exactLength));
@@ -127,7 +136,7 @@ class ResourceLimitsTest {
                 truncatedRows,
                 new QueryExecutionMetadata(maxRows, true, 12L)
         );
-        when(queryExecutionPort.execute(sql, maxRows, securityProperties.getTimeoutSeconds(), policy))
+        when(queryExecutionPort.execute(any(), eq(sql), eq(maxRows), eq(securityProperties.getTimeoutSeconds()), eq(policy)))
                 .thenReturn(truncatedResult);
 
         QueryResult result = executeQueryService.execute(new Query(sql));
@@ -135,7 +144,7 @@ class ResourceLimitsTest {
         assertEquals(maxRows, result.rows().size());
         assertEquals(maxRows, result.metadata().rowCount());
         assertTrue(result.metadata().resultLimited());
-        verify(queryExecutionPort).execute(sql, maxRows, securityProperties.getTimeoutSeconds(), policy);
+        verify(queryExecutionPort).execute(any(), eq(sql), eq(maxRows), eq(securityProperties.getTimeoutSeconds()), eq(policy));
     }
 
     @Test
@@ -150,7 +159,7 @@ class ResourceLimitsTest {
                 List.of(new QueryRow(Collections.singletonMap("ID", 1))),
                 new QueryExecutionMetadata(1, false, 3L)
         );
-        when(queryExecutionPort.execute(sql, securityProperties.getMaxRows(), securityProperties.getTimeoutSeconds(), policy))
+        when(queryExecutionPort.execute(any(), eq(sql), eq(securityProperties.getMaxRows()), eq(securityProperties.getTimeoutSeconds()), eq(policy)))
                 .thenReturn(smallResult);
 
         QueryResult result = executeQueryService.execute(new Query(sql));

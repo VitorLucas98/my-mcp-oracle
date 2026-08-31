@@ -6,8 +6,13 @@ import com.vdev.mcp_oracle.application.service.DescribeTableService;
 import com.vdev.mcp_oracle.domain.exception.InvalidToolInputException;
 import com.vdev.mcp_oracle.domain.exception.UnauthorizedTableException;
 import com.vdev.mcp_oracle.domain.model.ColumnMetadata;
+import com.vdev.mcp_oracle.domain.model.ConnectionContext;
+import com.vdev.mcp_oracle.domain.model.ConnectionProfile;
+import com.vdev.mcp_oracle.domain.model.Secret;
 import com.vdev.mcp_oracle.domain.model.TableMetadata;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
+import com.vdev.mcp_oracle.infrastructure.connection.ConnectionManager;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,12 +54,28 @@ public class OracleMetadataAdapterDescribeTableIT {
     @Autowired
     private OracleMetadataAdapter adapter;
 
+    @Autowired
+    private ConnectionManager connectionManager;
+
     private static final AuditPort auditPort = Mockito.mock(AuditPort.class);
+    private final ConnectionContext context = new ConnectionContext("default");
+
+    @BeforeEach
+    void initProfile() {
+        if (!connectionManager.exists("default")) {
+            connectionManager.register(
+                    new ConnectionProfile("default", "Default", null, null, null, null,
+                            oracle.getJdbcUrl(), oracle.getUsername(), "TESTUSER", null),
+                    Secret.of(oracle.getPassword())
+            );
+            connectionManager.activate("default");
+        }
+    }
 
     @Test
     void testDescribeTable_authorizedTable() {
         // Direct adapter test
-        Optional<TableMetadata> metadataOpt = adapter.describeTable("TESTUSER", "EMPLOYEES");
+        Optional<TableMetadata> metadataOpt = adapter.describeTable(context, "TESTUSER", "EMPLOYEES");
         assertTrue(metadataOpt.isPresent());
         TableMetadata metadata = metadataOpt.get();
         assertEquals("TESTUSER", metadata.schema());
@@ -83,7 +104,7 @@ public class OracleMetadataAdapterDescribeTableIT {
                 Collections.emptySet(),
                 Collections.emptySet()
         );
-        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort);
+        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort, connectionManager);
         Optional<TableMetadata> serviceResult = service.describeTable("TESTUSER", "EMPLOYEES");
         assertTrue(serviceResult.isPresent());
     }
@@ -91,7 +112,7 @@ public class OracleMetadataAdapterDescribeTableIT {
     @Test
     void testDescribeTable_ambiguousUnqualifiedName() {
         // Direct adapter should find schemas containing the table
-        List<String> schemas = adapter.findSchemasContaining("DUPLICATED");
+        List<String> schemas = adapter.findSchemasContaining(context, "DUPLICATED");
         assertTrue(schemas.contains("SCHEMA_A"));
         assertTrue(schemas.contains("SCHEMA_B"));
 
@@ -101,7 +122,7 @@ public class OracleMetadataAdapterDescribeTableIT {
                 Collections.emptySet(),
                 Collections.emptySet()
         );
-        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort);
+        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort, connectionManager);
         
         assertThrows(InvalidToolInputException.class, () -> {
             service.describeTable(null, "DUPLICATED");
@@ -113,7 +134,7 @@ public class OracleMetadataAdapterDescribeTableIT {
                 Collections.emptySet(),
                 Collections.emptySet()
         );
-        DescribeTableService serviceSingle = new DescribeTableService(adapter, singlePolicyProvider, auditPort);
+        DescribeTableService serviceSingle = new DescribeTableService(adapter, singlePolicyProvider, auditPort, connectionManager);
         Optional<TableMetadata> singleResult = serviceSingle.describeTable(null, "DUPLICATED");
         assertTrue(singleResult.isPresent());
         assertEquals("SCHEMA_A", singleResult.get().schema());
@@ -122,7 +143,7 @@ public class OracleMetadataAdapterDescribeTableIT {
     @Test
     void testDescribeTable_nonexistentTable() {
         // Direct adapter test
-        Optional<TableMetadata> metadataOpt = adapter.describeTable("TESTUSER", "NONEXISTENT");
+        Optional<TableMetadata> metadataOpt = adapter.describeTable(context, "TESTUSER", "NONEXISTENT");
         assertTrue(metadataOpt.isEmpty());
 
         // Service test
@@ -131,7 +152,7 @@ public class OracleMetadataAdapterDescribeTableIT {
                 Collections.emptySet(),
                 Collections.emptySet()
         );
-        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort);
+        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort, connectionManager);
         Optional<TableMetadata> serviceResult = service.describeTable("TESTUSER", "NONEXISTENT");
         assertTrue(serviceResult.isEmpty());
     }
@@ -144,7 +165,7 @@ public class OracleMetadataAdapterDescribeTableIT {
                 Set.of("TESTUSER.SALARIES"),
                 Collections.emptySet()
         );
-        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort);
+        DescribeTableService service = new DescribeTableService(adapter, policyProvider, auditPort, connectionManager);
         
         assertThrows(UnauthorizedTableException.class, () -> {
             service.describeTable("TESTUSER", "SALARIES");

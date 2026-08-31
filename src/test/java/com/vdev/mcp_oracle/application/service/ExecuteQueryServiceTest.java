@@ -2,6 +2,7 @@ package com.vdev.mcp_oracle.application.service;
 
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.QueryExecutionPort;
 import com.vdev.mcp_oracle.domain.exception.InvalidSqlException;
 import com.vdev.mcp_oracle.domain.exception.InvalidToolInputException;
@@ -25,6 +26,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -45,6 +48,7 @@ class ExecuteQueryServiceTest {
     private AccessPolicyProvider accessPolicyProvider;
     private OracleSecurityProperties securityProperties;
     private AuditPort auditPort;
+    private ConnectionManagementPort connectionManagementPort;
     private ExecuteQueryService executeQueryService;
 
     @BeforeEach
@@ -53,6 +57,9 @@ class ExecuteQueryServiceTest {
         queryExecutionPort = mock(QueryExecutionPort.class);
         accessPolicyProvider = mock(AccessPolicyProvider.class);
         auditPort = mock(AuditPort.class);
+        connectionManagementPort = mock(ConnectionManagementPort.class);
+        when(connectionManagementPort.getActiveConnectionId()).thenReturn(Optional.of("default"));
+        when(connectionManagementPort.exists("default")).thenReturn(true);
 
         securityProperties = new OracleSecurityProperties();
         securityProperties.setMaxSqlLength(1000);
@@ -60,7 +67,7 @@ class ExecuteQueryServiceTest {
         securityProperties.setTimeoutSeconds(30);
 
         executeQueryService = new ExecuteQueryService(
-                sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort);
+                sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort, connectionManagementPort);
     }
 
     private AccessPolicy allowingPolicy() {
@@ -160,12 +167,12 @@ class ExecuteQueryServiceTest {
                 List.of(new QueryRow(Collections.emptyMap())),
                 new QueryExecutionMetadata(1, false, 5L)
         );
-        when(queryExecutionPort.execute(sql, 100, 30, policy)).thenReturn(expected);
+        when(queryExecutionPort.execute(any(), eq(sql), eq(100), eq(30), eq(policy))).thenReturn(expected);
 
         QueryResult result = executeQueryService.execute(new Query(sql));
 
         assertSame(expected, result);
-        verify(queryExecutionPort).execute(sql, 100, 30, policy);
+        verify(queryExecutionPort).execute(any(), eq(sql), eq(100), eq(30), eq(policy));
 
         ArgumentCaptor<QueryAuditEvent> captor = ArgumentCaptor.forClass(QueryAuditEvent.class);
         verify(auditPort).logEvent(captor.capture());

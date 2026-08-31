@@ -4,5 +4,10 @@ import com.vdev.mcp_oracle.domain.model.Query;
 import com.vdev.mcp_oracle.domain.model.QueryResult;
 
 public interface ExecuteQueryUseCase {
-    QueryResult execute(Query query);
+
+    QueryResult execute(Query query, String connectionId);
+
+    default QueryResult execute(Query query) {
+        return execute(query, null);
+    }
 }

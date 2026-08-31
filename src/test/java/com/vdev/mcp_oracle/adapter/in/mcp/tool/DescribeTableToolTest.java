@@ -38,7 +38,7 @@ class DescribeTableToolTest {
             new ColumnMetadata("ID", "NUMBER", 10, false, 1)
         ));
         
-        when(describeTableUseCase.describeTable("HR", "EMPLOYEES")).thenReturn(Optional.of(metadata));
+        when(describeTableUseCase.describeTable(null, "HR", "EMPLOYEES")).thenReturn(Optional.of(metadata));
         
         DescribeTableResponse response = describeTableTool.describeTable(request);
         
@@ -77,7 +77,7 @@ class DescribeTableToolTest {
     @Test
     void describeTable_notFound_returnsFailure() {
         DescribeTableRequest request = new DescribeTableRequest("HR", "EMPLOYEES");
-        when(describeTableUseCase.describeTable("HR", "EMPLOYEES")).thenReturn(Optional.empty());
+        when(describeTableUseCase.describeTable(null, "HR", "EMPLOYEES")).thenReturn(Optional.empty());
         when(errorMapper.mapNotFound()).thenReturn(new ErrorResponse(ErrorCode.NOT_FOUND, "The requested resource was not found."));
         
         DescribeTableResponse response = describeTableTool.describeTable(request);
@@ -91,7 +91,7 @@ class DescribeTableToolTest {
     @Test
     void describeTable_exceptionThrown_returnsFailure() {
         DescribeTableRequest request = new DescribeTableRequest("HR", "EMPLOYEES");
-        when(describeTableUseCase.describeTable("HR", "EMPLOYEES")).thenThrow(new RuntimeException("DB error"));
+        when(describeTableUseCase.describeTable(null, "HR", "EMPLOYEES")).thenThrow(new RuntimeException("DB error"));
         when(errorMapper.map(any(RuntimeException.class))).thenReturn(new ErrorResponse(ErrorCode.DATABASE_ERROR, "A database error occurred."));
         
         DescribeTableResponse response = describeTableTool.describeTable(request);

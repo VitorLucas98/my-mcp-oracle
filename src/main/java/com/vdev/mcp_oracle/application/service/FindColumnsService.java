@@ -3,8 +3,12 @@ package com.vdev.mcp_oracle.application.service;
 import com.vdev.mcp_oracle.application.port.in.FindColumnsUseCase;
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.MetadataPort;
-import com.vdev.mcp_oracle.domain.exception.InvalidToolInputException;
+import com.vdev.mcp_oracle.domain.exception.ConnectionNotAvailableException;
+import com.vdev.mcp_oracle.domain.exception.ConnectionNotFoundException;
+import com.vdev.mcp_oracle.domain.model.ConnectionContext;
+import com.vdev.mcp_oracle.domain.model.ConnectionRuntimeStatus;
 import com.vdev.mcp_oracle.domain.model.QueryAuditEvent;
 import com.vdev.mcp_oracle.domain.model.TableInfo;
 import com.vdev.mcp_oracle.domain.policy.AccessPolicy;
@@ -18,18 +22,6 @@ import java.util.stream.Collectors;
 
 /**
  * Application service implementing {@link FindColumnsUseCase}.
- *
- * <p>Pipeline (spec Acceptance Scenarios US4.1–US4.3):
- * <ol>
- *   <li>Validate that {@code columnName} is non-blank (INVALID_INPUT if not).</li>
- *   <li>Obtain the current {@link AccessPolicy}.</li>
- *   <li>Delegate discovery to {@link MetadataPort#findTablesByColumn} — the adapter
- *       does the UPPER-based case-insensitive match at the database level.</li>
- *   <li>Filter results through AccessPolicy: keep only tables whose schema is
- *       allowed AND that are not on the deny list (deny-over-allow precedence).</li>
- *   <li>Emit an {@link QueryAuditEvent} via {@link AuditPort} — always, even on
- *       rejection or empty result.</li>
- * </ol>
  */
 @Service
 public class FindColumnsService implements FindColumnsUseCase {
@@ -37,6 +29,7 @@ public class FindColumnsService implements FindColumnsUseCase {
     private final MetadataPort metadataPort;
     private final AccessPolicyProvider accessPolicyProvider;
     private final AuditPort auditPort;
+    private final ConnectionManagementPort connectionManagementPort;
     private final IdentifierValidator identifierValidator;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -44,28 +37,35 @@ public class FindColumnsService implements FindColumnsUseCase {
             MetadataPort metadataPort,
             AccessPolicyProvider accessPolicyProvider,
             AuditPort auditPort,
+            ConnectionManagementPort connectionManagementPort,
             IdentifierValidator identifierValidator) {
         this.metadataPort = metadataPort;
         this.accessPolicyProvider = accessPolicyProvider;
         this.auditPort = auditPort;
+        this.connectionManagementPort = connectionManagementPort;
         this.identifierValidator = identifierValidator;
     }
 
     public FindColumnsService(
             MetadataPort metadataPort,
             AccessPolicyProvider accessPolicyProvider,
-            AuditPort auditPort) {
-        this(metadataPort, accessPolicyProvider, auditPort, new IdentifierValidator());
+            AuditPort auditPort,
+            ConnectionManagementPort connectionManagementPort) {
+        this(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort, new IdentifierValidator());
     }
 
     @Override
-    public List<TableInfo> findColumns(String columnName) {
+    public List<TableInfo> findColumns(String connectionId, String columnName) {
         long startTime = System.currentTimeMillis();
         boolean success = false;
         String errorType = null;
+        String resolvedConnectionId = null;
         List<TableInfo> result = Collections.emptyList();
 
         try {
+            ConnectionContext context = resolveConnectionContext(connectionId);
+            resolvedConnectionId = context.connectionId();
+
             // Stage 1: validate input structurally before any AccessPolicy or DB access
             identifierValidator.validate("columnName", columnName);
 
@@ -73,7 +73,7 @@ public class FindColumnsService implements FindColumnsUseCase {
             AccessPolicy policy = accessPolicyProvider.getAccessPolicy();
 
             // Stage 3: discover via adapter (case-insensitive match done at DB level)
-            List<TableInfo> candidates = metadataPort.findTablesByColumn(columnName);
+            List<TableInfo> candidates = metadataPort.findTablesByColumn(context, columnName);
 
             // Stage 4: apply AccessPolicy filtering (schema allowed + not denied)
             result = candidates.stream()
@@ -92,6 +92,7 @@ public class FindColumnsService implements FindColumnsUseCase {
             auditPort.logEvent(new QueryAuditEvent(
                     Instant.now(),
                     "find_columns",
+                    resolvedConnectionId,
                     true,
                     null,
                     duration,
@@ -100,5 +101,23 @@ public class FindColumnsService implements FindColumnsUseCase {
                     errorType
             ));
         }
+    }
+
+    private ConnectionContext resolveConnectionContext(String explicitConnectionId) {
+        String targetId = explicitConnectionId;
+        if (targetId == null || targetId.isBlank()) {
+            targetId = connectionManagementPort.getActiveConnectionId()
+                    .orElseThrow(() -> new ConnectionNotAvailableException("No active Oracle connection is configured. Please activate a connection or specify a connectionId."));
+        }
+        final String resolvedId = targetId;
+        if (!connectionManagementPort.exists(resolvedId)) {
+            throw new ConnectionNotFoundException(resolvedId);
+        }
+        connectionManagementPort.get(resolvedId).ifPresent(summary -> {
+            if (summary.status() == ConnectionRuntimeStatus.UNAVAILABLE) {
+                throw new ConnectionNotAvailableException(resolvedId, "Connection '" + resolvedId + "' is currently unavailable.");
+            }
+        });
+        return new ConnectionContext(resolvedId);
     }
 }

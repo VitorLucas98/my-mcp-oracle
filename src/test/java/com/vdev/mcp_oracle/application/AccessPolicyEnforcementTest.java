@@ -2,6 +2,7 @@ package com.vdev.mcp_oracle.application;
 
 import com.vdev.mcp_oracle.application.port.out.AccessPolicyProvider;
 import com.vdev.mcp_oracle.application.port.out.AuditPort;
+import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
 import com.vdev.mcp_oracle.application.port.out.MetadataPort;
 import com.vdev.mcp_oracle.application.port.out.QueryExecutionPort;
 import com.vdev.mcp_oracle.application.service.DescribeTableService;
@@ -37,6 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -45,13 +48,6 @@ import static org.mockito.Mockito.when;
 /**
  * Cross-tool verification test for AccessPolicy enforcement across all four tools:
  * list_tables, describe_table, find_columns, and execute_query (User Story 5, US5.1–US5.2).
- *
- * <p>Verifies:
- * <ul>
- *   <li>Unauthorized-schema rejection / filtering</li>
- *   <li>Denied-table rejection / filtering (including deny-over-allow precedence)</li>
- *   <li>Fail-closed behavior when allowedSchemas is empty</li>
- * </ul>
  */
 class AccessPolicyEnforcementTest {
 
@@ -59,6 +55,7 @@ class AccessPolicyEnforcementTest {
     private QueryExecutionPort queryExecutionPort;
     private AccessPolicyProvider accessPolicyProvider;
     private AuditPort auditPort;
+    private ConnectionManagementPort connectionManagementPort;
     private OracleSecurityProperties securityProperties;
     private IdentifierValidator identifierValidator;
     private SqlValidator sqlValidator;
@@ -74,14 +71,18 @@ class AccessPolicyEnforcementTest {
         queryExecutionPort = mock(QueryExecutionPort.class);
         accessPolicyProvider = mock(AccessPolicyProvider.class);
         auditPort = mock(AuditPort.class);
+        connectionManagementPort = mock(ConnectionManagementPort.class);
+        when(connectionManagementPort.getActiveConnectionId()).thenReturn(Optional.of("default"));
+        when(connectionManagementPort.exists("default")).thenReturn(true);
+
         securityProperties = new OracleSecurityProperties();
         identifierValidator = new IdentifierValidator();
         sqlValidator = new SqlValidator();
 
-        listTablesService = new ListTablesService(metadataPort, accessPolicyProvider, auditPort);
-        describeTableService = new DescribeTableService(metadataPort, accessPolicyProvider, auditPort, identifierValidator);
-        findColumnsService = new FindColumnsService(metadataPort, accessPolicyProvider, auditPort, identifierValidator);
-        executeQueryService = new ExecuteQueryService(sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort);
+        listTablesService = new ListTablesService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort);
+        describeTableService = new DescribeTableService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort, identifierValidator);
+        findColumnsService = new FindColumnsService(metadataPort, accessPolicyProvider, auditPort, connectionManagementPort, identifierValidator);
+        executeQueryService = new ExecuteQueryService(sqlValidator, queryExecutionPort, accessPolicyProvider, securityProperties, auditPort, connectionManagementPort);
     }
 
     @Nested
@@ -93,7 +94,7 @@ class AccessPolicyEnforcementTest {
         void listTables_unauthorizedSchema_excluded() {
             AccessPolicy policy = new AccessPolicy(Set.of("HR"), Collections.emptySet(), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTables(Set.of("HR"))).thenReturn(List.of(
+            when(metadataPort.findTables(any(), eq(Set.of("HR")))).thenReturn(List.of(
                     new TableInfo("HR", "EMPLOYEES"),
                     new TableInfo("FINANCE", "PAYROLL") // Unauthorized schema returned by port
             ));
@@ -110,7 +111,7 @@ class AccessPolicyEnforcementTest {
         void listTables_deniedTable_excludedEvenWhenSchemaAllowed() {
             AccessPolicy policy = new AccessPolicy(Set.of("HR"), Set.of("HR.SALARIES"), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTables(Set.of("HR"))).thenReturn(List.of(
+            when(metadataPort.findTables(any(), eq(Set.of("HR")))).thenReturn(List.of(
                     new TableInfo("HR", "EMPLOYEES"),
                     new TableInfo("HR", "SALARIES") // Denied table in allowed schema
             ));
@@ -131,7 +132,7 @@ class AccessPolicyEnforcementTest {
             List<TableInfo> result = listTablesService.listTables();
 
             assertTrue(result.isEmpty());
-            verify(metadataPort, never()).findTables(any());
+            verify(metadataPort, never()).findTables(any(), any());
         }
     }
 
@@ -150,7 +151,7 @@ class AccessPolicyEnforcementTest {
                     () -> describeTableService.describeTable("FINANCE", "PAYROLL")
             );
             assertEquals("FINANCE", ex.schema());
-            verify(metadataPort, never()).describeTable(any(), any());
+            verify(metadataPort, never()).describeTable(any(), any(), any());
 
             ArgumentCaptor<QueryAuditEvent> auditCaptor = ArgumentCaptor.forClass(QueryAuditEvent.class);
             verify(auditPort).logEvent(auditCaptor.capture());
@@ -169,7 +170,7 @@ class AccessPolicyEnforcementTest {
             );
             assertEquals("HR", ex.schema());
             assertEquals("SALARIES", ex.table());
-            verify(metadataPort, never()).describeTable(any(), any());
+            verify(metadataPort, never()).describeTable(any(), any(), any());
 
             ArgumentCaptor<QueryAuditEvent> auditCaptor = ArgumentCaptor.forClass(QueryAuditEvent.class);
             verify(auditPort).logEvent(auditCaptor.capture());
@@ -181,12 +182,12 @@ class AccessPolicyEnforcementTest {
         void describeTable_omittedSchemaDeniedTable_returnsEmpty() {
             AccessPolicy policy = new AccessPolicy(Set.of("HR"), Set.of("HR.SALARIES"), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findSchemasContaining("SALARIES")).thenReturn(List.of("HR"));
+            when(metadataPort.findSchemasContaining(any(), eq("SALARIES"))).thenReturn(List.of("HR"));
 
             Optional<TableMetadata> result = describeTableService.describeTable(null, "SALARIES");
 
             assertTrue(result.isEmpty());
-            verify(metadataPort, never()).describeTable(any(), any());
+            verify(metadataPort, never()).describeTable(any(), any(), any());
         }
 
         @Test
@@ -194,12 +195,12 @@ class AccessPolicyEnforcementTest {
         void describeTable_omittedSchemaUnauthorizedSchema_returnsEmpty() {
             AccessPolicy policy = new AccessPolicy(Set.of("HR"), Collections.emptySet(), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findSchemasContaining("PAYROLL")).thenReturn(List.of("FINANCE"));
+            when(metadataPort.findSchemasContaining(any(), eq("PAYROLL"))).thenReturn(List.of("FINANCE"));
 
             Optional<TableMetadata> result = describeTableService.describeTable(null, "PAYROLL");
 
             assertTrue(result.isEmpty());
-            verify(metadataPort, never()).describeTable(any(), any());
+            verify(metadataPort, never()).describeTable(any(), any(), any());
         }
 
         @Test
@@ -211,7 +212,7 @@ class AccessPolicyEnforcementTest {
             assertThrows(UnauthorizedSchemaException.class,
                     () -> describeTableService.describeTable("HR", "EMPLOYEES"));
 
-            when(metadataPort.findSchemasContaining("EMPLOYEES")).thenReturn(List.of("HR"));
+            when(metadataPort.findSchemasContaining(any(), eq("EMPLOYEES"))).thenReturn(List.of("HR"));
             Optional<TableMetadata> result = describeTableService.describeTable(null, "EMPLOYEES");
             assertTrue(result.isEmpty());
         }
@@ -226,7 +227,7 @@ class AccessPolicyEnforcementTest {
         void findColumns_unauthorizedSchema_excluded() {
             AccessPolicy policy = new AccessPolicy(Set.of("APP"), Collections.emptySet(), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTablesByColumn("USER_ID")).thenReturn(List.of(
+            when(metadataPort.findTablesByColumn(any(), eq("USER_ID"))).thenReturn(List.of(
                     new TableInfo("APP", "USERS"),
                     new TableInfo("SECRET_SCHEMA", "INTERNAL_USERS")
             ));
@@ -243,7 +244,7 @@ class AccessPolicyEnforcementTest {
         void findColumns_deniedTable_excludedEvenWhenSchemaAllowed() {
             AccessPolicy policy = new AccessPolicy(Set.of("HR"), Set.of("HR.SALARIES"), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTablesByColumn("SALARY")).thenReturn(List.of(
+            when(metadataPort.findTablesByColumn(any(), eq("SALARY"))).thenReturn(List.of(
                     new TableInfo("HR", "SALARIES"),
                     new TableInfo("HR", "COMPENSATION_RANGES")
             ));
@@ -260,7 +261,7 @@ class AccessPolicyEnforcementTest {
         void findColumns_emptyAllowedSchemas_returnsEmptyList() {
             AccessPolicy policy = new AccessPolicy(Collections.emptySet(), Collections.emptySet(), Collections.emptySet());
             when(accessPolicyProvider.getAccessPolicy()).thenReturn(policy);
-            when(metadataPort.findTablesByColumn("ID")).thenReturn(List.of(new TableInfo("HR", "EMPLOYEES")));
+            when(metadataPort.findTablesByColumn(any(), eq("ID"))).thenReturn(List.of(new TableInfo("HR", "EMPLOYEES")));
 
             List<TableInfo> result = findColumnsService.findColumns("ID");
 
@@ -283,7 +284,7 @@ class AccessPolicyEnforcementTest {
                     () -> executeQueryService.execute(new Query("SELECT * FROM finance.payroll"))
             );
             assertEquals("FINANCE", ex.schema().toUpperCase());
-            verify(queryExecutionPort, never()).execute(any(), any(Integer.class), any(Integer.class), any());
+            verify(queryExecutionPort, never()).execute(any(), any(), anyInt(), anyInt(), any());
 
             ArgumentCaptor<QueryAuditEvent> auditCaptor = ArgumentCaptor.forClass(QueryAuditEvent.class);
             verify(auditPort).logEvent(auditCaptor.capture());
@@ -302,7 +303,7 @@ class AccessPolicyEnforcementTest {
             );
             assertEquals("HR", ex.schema().toUpperCase());
             assertEquals("SALARIES", ex.table().toUpperCase());
-            verify(queryExecutionPort, never()).execute(any(), any(Integer.class), any(Integer.class), any());
+            verify(queryExecutionPort, never()).execute(any(), any(), anyInt(), anyInt(), any());
 
             ArgumentCaptor<QueryAuditEvent> auditCaptor = ArgumentCaptor.forClass(QueryAuditEvent.class);
             verify(auditPort).logEvent(auditCaptor.capture());
@@ -321,7 +322,7 @@ class AccessPolicyEnforcementTest {
                             "SELECT e.name, s.amount FROM hr.employees e JOIN hr.salaries s ON e.id = s.emp_id"
                     ))
             );
-            verify(queryExecutionPort, never()).execute(any(), any(Integer.class), any(Integer.class), any());
+            verify(queryExecutionPort, never()).execute(any(), any(), anyInt(), anyInt(), any());
         }
 
         @Test
@@ -334,7 +335,7 @@ class AccessPolicyEnforcementTest {
                     UnauthorizedSchemaException.class,
                     () -> executeQueryService.execute(new Query("SELECT * FROM hr.employees"))
             );
-            verify(queryExecutionPort, never()).execute(any(), any(Integer.class), any(Integer.class), any());
+            verify(queryExecutionPort, never()).execute(any(), any(), anyInt(), anyInt(), any());
         }
 
         @Test
@@ -347,7 +348,7 @@ class AccessPolicyEnforcementTest {
                     UnauthorizedSchemaException.class,
                     () -> executeQueryService.execute(new Query("SELECT * FROM employees"))
             );
-            verify(queryExecutionPort, never()).execute(any(), any(Integer.class), any(Integer.class), any());
+            verify(queryExecutionPort, never()).execute(any(), any(), anyInt(), anyInt(), any());
         }
     }
 }
