@@ -60,16 +60,16 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] Unit test `ConnectionManagementServiceTest` in `src/test/java/com/vdev/mcp_oracle/application/service/ConnectionManagementServiceTest.java` verifying identifier format validation, host/port/service vs connectionUrl validation, duplicate ID rejection, not found handling, and test probe delegation
-- [ ] T016 [P] [US1] Unit test `ConnectionManagementToolsTest` in `src/test/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/ConnectionManagementToolsTest.java` verifying MCP tool contract mapping and ensuring zero credential leakage in responses
+- [X] T015 [P] [US1] Unit test `ConnectionManagementServiceTest` in `src/test/java/com/vdev/mcp_oracle/application/service/ConnectionManagementServiceTest.java` verifying identifier format validation, host/port/service vs connectionUrl validation, duplicate ID rejection, not found handling, and test probe delegation
+- [X] T016 [P] [US1] Unit test `ConnectionManagementToolsTest` in `src/test/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/ConnectionManagementToolsTest.java` verifying MCP tool contract mapping and ensuring zero credential leakage in responses
 
 ### Implementation for User Story 1
 
-- [ ] T017 [P] [US1] Define connection use-case in-ports `RegisterConnectionUseCase`, `UpdateConnectionUseCase`, `RemoveConnectionUseCase`, `ListConnectionsUseCase`, `TestConnectionUseCase` in `src/main/java/com/vdev/mcp_oracle/application/port/in/`
-- [ ] T018 [US1] Implement `ConnectionManagementService` in `src/main/java/com/vdev/mcp_oracle/application/service/ConnectionManagementService.java` implementing connection use cases, input validation, and `ConnectionManagementPort` delegation
-- [ ] T019 [P] [US1] Create MCP request/response contract records `RegisterConnectionRequest`/`RegisterConnectionResponse`, `UpdateConnectionRequest`/`UpdateConnectionResponse`, `RemoveConnectionRequest`/`RemoveConnectionResponse`, `ListConnectionsResponse`, `TestConnectionRequest`/`TestConnectionResponse` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/` (contracts/*.md)
-- [ ] T020 [P] [US1] Implement `@Tool` classes `RegisterConnectionTool`, `UpdateConnectionTool`, `RemoveConnectionTool`, `ListConnectionsTool`, `TestConnectionTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/`
-- [ ] T021 [US1] Integration test `OracleConnectionManagementIT` in `src/test/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/OracleConnectionManagementIT.java` using Testcontainers verifying end-to-end profile registration and connectivity testing
+- [X] T017 [P] [US1] Define connection use-case in-ports `RegisterConnectionUseCase`, `UpdateConnectionUseCase`, `RemoveConnectionUseCase`, `ListConnectionsUseCase`, `TestConnectionUseCase` in `src/main/java/com/vdev/mcp_oracle/application/port/in/`
+- [X] T018 [US1] Implement `ConnectionManagementService` in `src/main/java/com/vdev/mcp_oracle/application/service/ConnectionManagementService.java` implementing connection use cases, input validation, and `ConnectionManagementPort` delegation
+- [X] T019 [P] [US1] Create MCP request/response contract records `RegisterConnectionRequest`/`RegisterConnectionResponse`, `UpdateConnectionRequest`/`UpdateConnectionResponse`, `RemoveConnectionRequest`/`RemoveConnectionResponse`, `ListConnectionsResponse`, `TestConnectionRequest`/`TestConnectionResponse` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/` (contracts/*.md)
+- [X] T020 [P] [US1] Implement `@Tool` classes `RegisterConnectionTool`, `UpdateConnectionTool`, `RemoveConnectionTool`, `ListConnectionsTool`, `TestConnectionTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/`
+- [X] T021 [US1] Integration test `OracleConnectionManagementIT` in `src/test/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/OracleConnectionManagementIT.java` using Testcontainers verifying end-to-end profile registration and connectivity testing
 
 **Checkpoint**: User Story 1 is fully functional and testable independently — MVP deliverable.
 
