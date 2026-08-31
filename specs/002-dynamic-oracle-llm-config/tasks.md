@@ -108,20 +108,20 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 ### Tests for User Story 3
 
-- [ ] T031 [P] [US3] Unit test `LlmProviderManagementServiceTest` in `src/test/java/com/vdev/mcp_oracle/application/service/LlmProviderManagementServiceTest.java` verifying provider configuration validation (baseUrl requirements, optional/required API key per provider type, upsert semantics)
-- [ ] T032 [P] [US3] Unit test `LlmConnectivityAdaptersTest` in `src/test/java/com/vdev/mcp_oracle/adapter/out/llm/LlmConnectivityAdaptersTest.java` using mock HTTP stubs for OpenAI/OpenAI-compatible and Ollama endpoints verifying model identification and error mapping
+- [X] T031 [P] [US3] Unit test `LlmProviderManagementServiceTest` in `src/test/java/com/vdev/mcp_oracle/application/service/LlmProviderManagementServiceTest.java` verifying provider configuration validation (baseUrl requirements, optional/required API key per provider type, upsert semantics)
+- [X] T032 [P] [US3] Unit test `LlmConnectivityAdaptersTest` in `src/test/java/com/vdev/mcp_oracle/adapter/out/llm/LlmConnectivityAdaptersTest.java` using mock HTTP stubs for OpenAI/OpenAI-compatible and Ollama endpoints verifying model identification and error mapping
 
 ### Implementation for User Story 3
 
-- [ ] T033 [P] [US3] Create domain records and enums `LlmProviderType`, `LlmProviderProfile`, `LlmTestOutcome` in `src/main/java/com/vdev/mcp_oracle/domain/model/` (data-model.md §7–§9)
-- [ ] T034 [P] [US3] Define LLM use-case in-ports `RegisterLlmProviderUseCase`, `ListLlmProvidersUseCase`, `RemoveLlmProviderUseCase`, `TestLlmProviderUseCase` in `src/main/java/com/vdev/mcp_oracle/application/port/in/` and out-ports `LlmProviderManagementPort`, `LlmConnectivityPort` in `src/main/java/com/vdev/mcp_oracle/application/port/out/`
-- [ ] T035 [US3] Implement `LlmProviderManagementService` in `src/main/java/com/vdev/mcp_oracle/application/service/LlmProviderManagementService.java` implementing all 4 LLM use cases with audit event emission
-- [ ] T036 [P] [US3] Implement `LlmProviderManager` in `src/main/java/com/vdev/mcp_oracle/infrastructure/llm/LlmProviderManager.java` implementing `LlmProviderManagementPort` (in-memory registry)
-- [ ] T037 [P] [US3] Implement `LlmProviderFactory` in `src/main/java/com/vdev/mcp_oracle/infrastructure/llm/LlmProviderFactory.java` to dispatch `LlmConnectivityPort` by `LlmProviderType` (returning `LLM_PROVIDER_NOT_FOUND` error for Anthropic/Gemini in v1)
-- [ ] T038 [P] [US3] Implement `OpenAiConnectivityAdapter` in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/openai/OpenAiConnectivityAdapter.java` using Spring AI programmatic `OpenAiApi` builder supporting custom `baseUrl`
-- [ ] T039 [P] [US3] Implement `OllamaConnectivityAdapter` in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/ollama/OllamaConnectivityAdapter.java` using Spring AI programmatic `OllamaApi` builder
-- [ ] T040 [P] [US3] Create MCP request/response contract records `RegisterLlmProviderRequest`/`RegisterLlmProviderResponse`, `ListLlmProvidersResponse`, `RemoveLlmProviderRequest`/`RemoveLlmProviderResponse`, `TestLlmProviderRequest`/`TestLlmProviderResponse` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/` (contracts/*.md)
-- [ ] T041 [P] [US3] Implement `@Tool` classes `RegisterLlmProviderTool`, `ListLlmProvidersTool`, `RemoveLlmProviderTool`, `TestLlmProviderTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/`
+- [X] T033 [P] [US3] Create domain records and enums `LlmProviderType`, `LlmProviderProfile`, `LlmTestOutcome` in `src/main/java/com/vdev/mcp_oracle/domain/model/` (data-model.md §7–§9)
+- [X] T034 [P] [US3] Define LLM use-case in-ports `RegisterLlmProviderUseCase`, `ListLlmProvidersUseCase`, `RemoveLlmProviderUseCase`, `TestLlmProviderUseCase` in `src/main/java/com/vdev/mcp_oracle/application/port/in/` and out-ports `LlmProviderManagementPort`, `LlmConnectivityPort` in `src/main/java/com/vdev/mcp_oracle/application/port/out/`
+- [X] T035 [US3] Implement `LlmProviderManagementService` in `src/main/java/com/vdev/mcp_oracle/application/service/LlmProviderManagementService.java` implementing all 4 LLM use cases with audit event emission
+- [X] T036 [P] [US3] Implement `LlmProviderManager` in `src/main/java/com/vdev/mcp_oracle/infrastructure/llm/LlmProviderManager.java` implementing `LlmProviderManagementPort` (in-memory registry)
+- [X] T037 [P] [US3] Implement `LlmProviderFactory` in `src/main/java/com/vdev/mcp_oracle/infrastructure/llm/LlmProviderFactory.java` to dispatch `LlmConnectivityPort` by `LlmProviderType` (returning `LLM_PROVIDER_NOT_FOUND` error for Anthropic/Gemini in v1)
+- [X] T038 [P] [US3] Implement `OpenAiConnectivityAdapter` in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/openai/OpenAiConnectivityAdapter.java` using Spring AI programmatic `OpenAiApi` builder supporting custom `baseUrl`
+- [X] T039 [P] [US3] Implement `OllamaConnectivityAdapter` in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/ollama/OllamaConnectivityAdapter.java` using Spring AI programmatic `OllamaApi` builder
+- [X] T040 [P] [US3] Create MCP request/response contract records `RegisterLlmProviderRequest`/`RegisterLlmProviderResponse`, `ListLlmProvidersResponse`, `RemoveLlmProviderRequest`/`RemoveLlmProviderResponse`, `TestLlmProviderRequest`/`TestLlmProviderResponse` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/contract/` (contracts/*.md)
+- [X] T041 [P] [US3] Implement `@Tool` classes `RegisterLlmProviderTool`, `ListLlmProvidersTool`, `RemoveLlmProviderTool`, `TestLlmProviderTool` in `src/main/java/com/vdev/mcp_oracle/adapter/in/mcp/tool/`
 
 **Checkpoint**: LLM provider subsystem is functional and verified independent of Oracle tools.
 
