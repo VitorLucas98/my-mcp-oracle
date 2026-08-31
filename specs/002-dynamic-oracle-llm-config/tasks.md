@@ -24,9 +24,9 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 **Purpose**: Prepare Maven dependencies and package structures required for dynamic Oracle pools, Spring AI programmatic clients, and multi-profile isolation.
 
-- [ ] T001 Add `spring-ai-openai` and `spring-ai-ollama` dependencies to `pom.xml` (research.md §8)
-- [ ] T002 [P] Create directory structure for new packages under `src/main/java/com/vdev/mcp_oracle/`: `adapter/out/oracle/connection/`, `adapter/out/llm/openai/`, `adapter/out/llm/ollama/`, `infrastructure/connection/`, `infrastructure/llm/`
-- [ ] T003 [P] Verify and update `src/main/resources/application.yaml` and `.env.example` to ensure compatibility with legacy datasource properties and new in-memory profile defaults (research.md §5)
+- [X] T001 Add `spring-ai-openai` and `spring-ai-ollama` dependencies to `pom.xml` (research.md §8)
+- [X] T002 [P] Create directory structure for new packages under `src/main/java/com/vdev/mcp_oracle/`: `adapter/out/oracle/connection/`, `adapter/out/llm/openai/`, `adapter/out/llm/ollama/`, `infrastructure/connection/`, `infrastructure/llm/`
+- [X] T003 [P] Verify and update `src/main/resources/application.yaml` and `.env.example` to ensure compatibility with legacy datasource properties and new in-memory profile defaults (research.md §5)
 
 ---
 
@@ -36,17 +36,17 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 **⚠️ CRITICAL**: All user stories depend on `Secret`, `ConnectionProfile`, `ConnectionManager`, and the updated domain exception mapper.
 
-- [ ] T004 [P] Create `Secret` value type with redacted `toString()`, safe equals/hashCode, and controlled `reveal()` in `src/main/java/com/vdev/mcp_oracle/domain/model/Secret.java` (data-model.md §2)
-- [ ] T005 [P] Unit test `SecretTest` in `src/test/java/com/vdev/mcp_oracle/domain/model/SecretTest.java` verifying toString redaction, reveal behavior, null/empty handling, and constant-time equals
-- [ ] T006 [P] Create domain records `ConnectionProfile`, `ConnectionRuntimeStatus`, `ConnectionSummary`, `ConnectionTestOutcome`, `ConnectionContext` in `src/main/java/com/vdev/mcp_oracle/domain/model/` (data-model.md §1, §3–§6)
-- [ ] T007 [P] Create domain exceptions `ConnectionNotFoundException`, `ConnectionAlreadyExistsException`, `ConnectionTestFailedException`, `ConnectionNotAvailableException`, `InvalidConnectionConfigurationException`, `LlmConfigurationException`, `LlmProviderNotFoundException`, `LlmConnectionFailedException` in `src/main/java/com/vdev/mcp_oracle/domain/exception/`
-- [ ] T008 [P] Update `ErrorCode` enum and `ExceptionToErrorMapper` in `src/main/java/com/vdev/mcp_oracle/infrastructure/exception/ExceptionToErrorMapper.java` to map new domain exceptions to safe error codes without leaking credentials or stack traces (contracts/errors.md)
-- [ ] T009 [P] Unit test `ExceptionToErrorMapperTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/exception/ExceptionToErrorMapperTest.java` for all new error codes and credential sanitization
-- [ ] T010 Define `ConnectionManagementPort` out-port interface in `src/main/java/com/vdev/mcp_oracle/application/port/out/ConnectionManagementPort.java` (domain-safe types only, research.md §3)
-- [ ] T011 [P] Define `DataSourceResolver` interface in `src/main/java/com/vdev/mcp_oracle/infrastructure/connection/DataSourceResolver.java` (`DataSource resolve(String connectionId)`)
-- [ ] T012 Implement `OracleConnectionFactory` in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/OracleConnectionFactory.java` for building Hikari pools and temporary connectivity probes from `ConnectionProfile` and `Secret`
-- [ ] T013 Implement `ConnectionManager` in `src/main/java/com/vdev/mcp_oracle/infrastructure/connection/ConnectionManager.java` implementing `ConnectionManagementPort` and `DataSourceResolver` with thread-safe registry, lazy pool initialization, and resource eviction
-- [ ] T014 Unit test `ConnectionManagerTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/connection/ConnectionManagerTest.java` verifying thread safety, lazy pool creation, update eviction, removal cleanup, and probe execution
+- [X] T004 [P] Create `Secret` value type with redacted `toString()`, safe equals/hashCode, and controlled `reveal()` in `src/main/java/com/vdev/mcp_oracle/domain/model/Secret.java` (data-model.md §2)
+- [X] T005 [P] Unit test `SecretTest` in `src/test/java/com/vdev/mcp_oracle/domain/model/SecretTest.java` verifying toString redaction, reveal behavior, null/empty handling, and constant-time equals
+- [X] T006 [P] Create domain records `ConnectionProfile`, `ConnectionRuntimeStatus`, `ConnectionSummary`, `ConnectionTestOutcome`, `ConnectionContext` in `src/main/java/com/vdev/mcp_oracle/domain/model/` (data-model.md §1, §3–§6)
+- [X] T007 [P] Create domain exceptions `ConnectionNotFoundException`, `ConnectionAlreadyExistsException`, `ConnectionTestFailedException`, `ConnectionNotAvailableException`, `InvalidConnectionConfigurationException`, `LlmConfigurationException`, `LlmProviderNotFoundException`, `LlmConnectionFailedException` in `src/main/java/com/vdev/mcp_oracle/domain/exception/`
+- [X] T008 [P] Update `ErrorCode` enum and `ExceptionToErrorMapper` in `src/main/java/com/vdev/mcp_oracle/infrastructure/exception/ExceptionToErrorMapper.java` to map new domain exceptions to safe error codes without leaking credentials or stack traces (contracts/errors.md)
+- [X] T009 [P] Unit test `ExceptionToErrorMapperTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/exception/ExceptionToErrorMapperTest.java` for all new error codes and credential sanitization
+- [X] T010 Define `ConnectionManagementPort` out-port interface in `src/main/java/com/vdev/mcp_oracle/application/port/out/ConnectionManagementPort.java` (domain-safe types only, research.md §3)
+- [X] T011 [P] Define `DataSourceResolver` interface in `src/main/java/com/vdev/mcp_oracle/infrastructure/connection/DataSourceResolver.java` (`DataSource resolve(String connectionId)`)
+- [X] T012 Implement `OracleConnectionFactory` in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/OracleConnectionFactory.java` for building Hikari pools and temporary connectivity probes from `ConnectionProfile` and `Secret`
+- [X] T013 Implement `ConnectionManager` in `src/main/java/com/vdev/mcp_oracle/infrastructure/connection/ConnectionManager.java` implementing `ConnectionManagementPort` and `DataSourceResolver` with thread-safe registry, lazy pool initialization, and resource eviction
+- [X] T014 Unit test `ConnectionManagerTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/connection/ConnectionManagerTest.java` verifying thread safety, lazy pool creation, update eviction, removal cleanup, and probe execution
 
 **Checkpoint**: Foundation ready — user story implementation can now begin in parallel.
 
