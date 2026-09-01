@@ -36,11 +36,11 @@ class MetricsAspectTest {
         Object returned = aspect.recordToolInvocation(joinPoint);
 
         assertThat(returned).isSameAs(result);
-        assertThat(registry.counter("mcp.tool.invocations", "tool", "execute_query", "outcome", "success").count())
+        assertThat(registry.counter("mcp.tool.invocations", "tool", "execute_query", "outcome", "success", "connection", "none").count())
                 .isEqualTo(1.0);
-        assertThat(registry.counter("query.executions").count()).isEqualTo(1.0);
-        assertThat(registry.get("query.execution.time").timer().count()).isEqualTo(1);
-        assertThat(registry.get("query.rows.returned").summary().totalAmount()).isEqualTo(3.0);
+        assertThat(registry.counter("query.executions", "connection", "none").count()).isEqualTo(1.0);
+        assertThat(registry.get("query.execution.time").tag("connection", "none").timer().count()).isEqualTo(1);
+        assertThat(registry.get("query.rows.returned").tag("connection", "none").summary().totalAmount()).isEqualTo(3.0);
     }
 
     @Test
@@ -53,9 +53,9 @@ class MetricsAspectTest {
         org.junit.jupiter.api.Assertions.assertThrows(QueryTimeoutException.class,
                 () -> aspect.recordToolInvocation(joinPoint));
 
-        assertThat(registry.counter("mcp.tool.invocations", "tool", "execute_query", "outcome", "failure").count())
+        assertThat(registry.counter("mcp.tool.invocations", "tool", "execute_query", "outcome", "failure", "connection", "none").count())
                 .isEqualTo(1.0);
-        assertThat(registry.counter("query.timeouts").count()).isEqualTo(1.0);
+        assertThat(registry.counter("query.timeouts", "connection", "none").count()).isEqualTo(1.0);
         assertThat(registry.find("query.rejections").counters()).isEmpty();
     }
 
@@ -69,7 +69,7 @@ class MetricsAspectTest {
         org.junit.jupiter.api.Assertions.assertThrows(UnauthorizedSchemaException.class,
                 () -> aspect.recordToolInvocation(joinPoint));
 
-        assertThat(registry.counter("query.rejections", "reason", "UnauthorizedSchemaException").count())
+        assertThat(registry.counter("query.rejections", "reason", "UnauthorizedSchemaException", "connection", "none").count())
                 .isEqualTo(1.0);
         assertThat(registry.find("query.timeouts").counters()).isEmpty();
     }
@@ -83,7 +83,7 @@ class MetricsAspectTest {
 
         aspect.recordToolInvocation(joinPoint);
 
-        assertThat(registry.counter("mcp.tool.invocations", "tool", "list_tables", "outcome", "success").count())
+        assertThat(registry.counter("mcp.tool.invocations", "tool", "list_tables", "outcome", "success", "connection", "none").count())
                 .isEqualTo(1.0);
         assertThat(registry.find("query.executions").counter()).isNull();
     }

@@ -135,14 +135,11 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 ### Tests for User Story 4
 
-- [ ] T042 [P] [US4] Unit test `ObservabilityConnectionContextTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/observability/ObservabilityConnectionContextTest.java` verifying `MetricsAspect` extracts `connectionId` tag from `ConnectionContext` and `LoggingAuditAdapter` logs safe connection identifiers
-
-### Implementation for User Story 4
-
-- [ ] T043 [US4] Modify `QueryAuditEvent` in `src/main/java/com/vdev/mcp_oracle/domain/model/QueryAuditEvent.java` to add nullable `connectionId` field (data-model.md §10)
-- [ ] T044 [US4] Update `LoggingAuditAdapter` in `src/main/java/com/vdev/mcp_oracle/infrastructure/observability/LoggingAuditAdapter.java` to log `connectionId` in structured audit log entries
-- [ ] T045 [US4] Update `MetricsAspect` in `src/main/java/com/vdev/mcp_oracle/infrastructure/observability/MetricsAspect.java` to inspect `ConnectionContext` arguments and tag metrics with `connection` (falling back to "none")
-- [ ] T046 [US4] Integration test `ConcurrentConnectionIsolationIT` in `src/test/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/ConcurrentConnectionIsolationIT.java` with virtual threads and multiple profiles verifying metric tags and audit logs under concurrency
+- [X] T042 [P] [US4] Unit test `ObservabilityConnectionContextTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/observability/ObservabilityConnectionContextTest.java` verifying `MetricsAspect` extracts `connectionId` tag from `ConnectionContext` and `LoggingAuditAdapter` logs safe connection identifiers
+- [X] T043 [US4] Modify `QueryAuditEvent` in `src/main/java/com/vdev/mcp_oracle/domain/model/QueryAuditEvent.java` to add nullable `connectionId` field (data-model.md §10)
+- [X] T044 [US4] Update `LoggingAuditAdapter` in `src/main/java/com/vdev/mcp_oracle/infrastructure/observability/LoggingAuditAdapter.java` to log `connectionId` in structured audit log entries
+- [X] T045 [US4] Update `MetricsAspect` in `src/main/java/com/vdev/mcp_oracle/infrastructure/observability/MetricsAspect.java` to inspect `ConnectionContext` arguments and tag metrics with `connection` (falling back to "none")
+- [X] T046 [US4] Integration test `ConcurrentConnectionIsolationIT` in `src/test/java/com/vdev/mcp_oracle/adapter/out/oracle/connection/ConcurrentConnectionIsolationIT.java` with virtual threads and multiple profiles verifying metric tags and audit logs under concurrency
 
 **Checkpoint**: Multi-profile observability and concurrent isolation verified.
 
