@@ -10,10 +10,10 @@ parsing, schema/table allow/deny lists, max SQL length/rows/timeout,
 sensitive-column masking, safe error translation, structured audit logging)
 before touching a defense-in-depth, database-level read-only Oracle user.
 
-Full design: [spec.md](specs/001-oracle-mcp-server/spec.md),
-[plan.md](specs/001-oracle-mcp-server/plan.md),
-[data-model.md](specs/001-oracle-mcp-server/data-model.md),
-[contracts/](specs/001-oracle-mcp-server/contracts/).
+Full design: [spec.md](specs/003-oracle-config-wizard/spec.md),
+[plan.md](specs/003-oracle-config-wizard/plan.md),
+[data-model.md](specs/003-oracle-config-wizard/data-model.md),
+[contracts/](specs/003-oracle-config-wizard/contracts/).
 
 ## Active Technologies
 
