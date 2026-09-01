@@ -13,6 +13,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.TimeUnit;
@@ -37,7 +38,7 @@ public class MetricsAspect {
     @Around("execution(public * com.vdev.mcp_oracle.application.service.*Service.*(..))")
     public Object recordToolInvocation(ProceedingJoinPoint joinPoint) throws Throwable {
         String tool = toolNameFor(joinPoint.getTarget().getClass().getSimpleName());
-        String connectionId = extractConnectionId(joinPoint.getArgs());
+        String connectionId = extractConnectionId(joinPoint);
         boolean isExecuteQuery = joinPoint.getTarget() instanceof ExecuteQueryService;
         long startNanos = System.nanoTime();
 
@@ -74,17 +75,32 @@ public class MetricsAspect {
         }
     }
 
-    private String extractConnectionId(Object[] args) {
-        if (args != null) {
-            for (Object arg : args) {
-                if (arg instanceof com.vdev.mcp_oracle.domain.model.ConnectionContext context) {
-                    if (context.connectionId() != null && !context.connectionId().isBlank()) {
-                        return context.connectionId();
-                    }
+    private String extractConnectionId(ProceedingJoinPoint joinPoint) {
+        Object[] args = joinPoint.getArgs();
+        if (args == null) {
+            return "none";
+        }
+        for (Object arg : args) {
+            if (arg instanceof com.vdev.mcp_oracle.domain.model.ConnectionContext context) {
+                if (context.connectionId() != null && !context.connectionId().isBlank()) {
+                    return context.connectionId();
                 }
-                if (arg instanceof com.vdev.mcp_oracle.domain.model.ConnectionProfile profile) {
-                    if (profile.id() != null && !profile.id().isBlank()) {
-                        return profile.id();
+            }
+            if (arg instanceof com.vdev.mcp_oracle.domain.model.ConnectionProfile profile) {
+                if (profile.id() != null && !profile.id().isBlank()) {
+                    return profile.id();
+                }
+            }
+        }
+        // Several *Service methods (ListTablesService, DescribeTableService, FindColumnsService,
+        // ExecuteQueryService) take a plain `String connectionId` rather than a ConnectionContext —
+        // match by parameter name since there is no type to key off of.
+        if (joinPoint.getSignature() instanceof MethodSignature methodSignature) {
+            String[] paramNames = methodSignature.getParameterNames();
+            if (paramNames != null) {
+                for (int i = 0; i < paramNames.length && i < args.length; i++) {
+                    if ("connectionId".equals(paramNames[i]) && args[i] instanceof String value && !value.isBlank()) {
+                        return value;
                     }
                 }
             }

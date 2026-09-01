@@ -153,13 +153,13 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 ### Tests for User Story 5
 
-- [ ] T047 [P] [US5] Unit test `DefaultConnectionProfileInitializerTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/config/DefaultConnectionProfileInitializerTest.java` verifying default profile registration and activation when environment properties exist, and graceful skip when absent
+- [X] T047 [P] [US5] Unit test `DefaultConnectionProfileInitializerTest` in `src/test/java/com/vdev/mcp_oracle/infrastructure/config/DefaultConnectionProfileInitializerTest.java` verifying default profile registration and activation when environment properties exist, and graceful skip when absent
 
 ### Implementation for User Story 5
 
-- [ ] T048 [US5] Implement `DefaultConnectionProfileInitializer` (`ApplicationRunner`) in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/DefaultConnectionProfileInitializer.java` reading Spring datasource properties, registering `"default"` profile, and activating it (research.md §5)
-- [ ] T049 [US5] Remove legacy `DataSourceConfig.java` in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/DataSourceConfig.java` (superseded by `ConnectionManager` and `DefaultConnectionProfileInitializer`)
-- [ ] T050 [US5] Integration test `BackwardCompatibilityIT` in `src/test/java/com/vdev/mcp_oracle/BackwardCompatibilityIT.java` verifying that legacy 001 tool invocations without `connectionId` execute seamlessly against the bootstrapped default profile
+- [X] T048 [US5] Implement `DefaultConnectionProfileInitializer` (`ApplicationRunner`) in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/DefaultConnectionProfileInitializer.java` reading Spring datasource properties, registering `"default"` profile, and activating it (research.md §5)
+- [X] T049 [US5] Remove legacy `DataSourceConfig.java` in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/DataSourceConfig.java` (superseded by `ConnectionManager` and `DefaultConnectionProfileInitializer`)
+- [X] T050 [US5] Integration test `BackwardCompatibilityIT` in `src/test/java/com/vdev/mcp_oracle/BackwardCompatibilityIT.java` verifying that legacy 001 tool invocations without `connectionId` execute seamlessly against the bootstrapped default profile
 
 **Checkpoint**: 100% backward compatibility with Spec 001 verified.
 
@@ -169,9 +169,9 @@ description: "Task list for Dynamic Oracle Database and LLM Configuration"
 
 **Purpose**: Documentation updates, quickstart end-to-end scenario validation, and full test suite verification.
 
-- [ ] T051 [P] Update `README.md` and architecture documentation with dynamic connection management and LLM provider tools
-- [ ] T052 [P] Validate all manual and automated quickstart scenarios in `specs/002-dynamic-oracle-llm-config/quickstart.md`
-- [ ] T053 Run full automated build and verification suite (`./mvnw clean verify`)
+- [X] T051 [P] Update `README.md` and architecture documentation with dynamic connection management and LLM provider tools
+- [X] T052 [P] Validate all manual and automated quickstart scenarios in `specs/002-dynamic-oracle-llm-config/quickstart.md`
+- [X] T053 Run full automated build and verification suite (`./mvnw clean verify`)
 
 ---
 

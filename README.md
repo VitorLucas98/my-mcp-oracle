@@ -1,11 +1,21 @@
 # mcp-oracle
 
+*[Leia isso em português](README.pt-BR.md)*
+
 An MCP (Model Context Protocol) server, exposed over stdio, that lets AI
-clients (Claude Desktop, Claude Code) discover the structure of an Oracle
-database and run governed, read-only `SELECT` queries — **without ever
-handing the client direct database credentials**. Every request passes
+clients (Claude Desktop, Claude Code) discover the structure of one or more
+Oracle databases and run governed, read-only `SELECT` queries — **without
+ever handing the client direct database credentials**. Every request passes
 through a validation → authorization → limits → execution pipeline before
 it reaches a defense-in-depth, database-level read-only Oracle user.
+
+Oracle connections and LLM provider profiles (OpenAI, OpenAI-compatible,
+Ollama, with Anthropic/Gemini configurable as a fast-follow) are configured
+**dynamically at runtime** through dedicated MCP tools — no restart required
+to add a database or switch providers. A legacy Spec 001 deployment (a
+single `ORACLE_URL`/`ORACLE_USERNAME`/`ORACLE_PASSWORD`) keeps working
+unmodified: it is bootstrapped into an active `"default"` connection profile
+automatically at startup.
 
 ## Architecture
 
@@ -42,6 +52,7 @@ flowchart LR
         ErrorMapper["ExceptionToErrorMapper"]
         Audit["LoggingAuditAdapter"]
         Metrics["MetricsAspect / OracleHealthIndicator"]
+        ConnMgr["ConnectionManager\n(DataSourceResolver, per-profile Hikari pools)"]
     end
 
     Tool --> UseCase --> Service
@@ -53,9 +64,16 @@ flowchart LR
     Service --> Audit
     Tool --> ErrorMapper
     Metrics -.wraps.-> Service
-    QueryAdapter --> OracleDB[("Oracle Database\n(read-only user)")]
-    MetadataAdapter --> OracleDB
+    QueryAdapter -- "resolve(connectionId)" --> ConnMgr
+    MetadataAdapter -- "resolve(connectionId)" --> ConnMgr
+    ConnMgr --> OracleDB[("N Oracle Databases\n(one pool per profile,\nread-only user each)")]
 ```
+
+`ConnectionContext` (explicit `connectionId`, or the active profile as
+fallback) flows from every `@Tool` through its use case down to
+`OracleQueryAdapter`/`OracleMetadataAdapter`, which resolve a live
+`DataSource` per call via `ConnectionManager` — see
+[Dynamic connection management](#dynamic-connection-management) below.
 
 ### The `execute_query` pipeline
 
@@ -92,8 +110,50 @@ flowchart TD
 | `find_columns` | Find tables containing a column | `columnName` (required) | Case-insensitive match across every authorized table. |
 | `execute_query` | Run a single read-only `SELECT` | `sql` (required) | The only tool that touches query data; runs the full pipeline above. Returns structured `columns`/`rows`/`rowCount`, with `resultLimited: true` when truncated to `max-rows`. |
 
+Every tool above also accepts an optional `connectionId` — omit it to route
+to the currently **active** connection profile (see below).
+
 Full request/response shapes and error codes:
 [specs/001-oracle-mcp-server/contracts/](specs/001-oracle-mcp-server/contracts/).
+
+## Dynamic connection management
+
+Oracle connection profiles are registered, tested, activated, and removed
+at runtime — no restart, no static single-datasource config required.
+
+| Tool | Purpose |
+|---|---|
+| `register_connection` | Register a new profile (`host`/`port`/`serviceName`\|`sid` or a raw `connectionUrl`, plus credentials). Starts as `UNTESTED`; never stored as an active pool until tested. |
+| `update_connection` | Update an existing profile's parameters/credentials and evict its pool (status resets to `UNTESTED`). |
+| `remove_connection` | Remove a profile and close its connection pool. |
+| `list_connections` | List every registered profile with its runtime status (`UNTESTED`/`AVAILABLE`/`UNAVAILABLE`) and whether it is active. |
+| `test_connection` | Test connectivity — either a registered profile by `id`, or ad-hoc candidate parameters never persisted. |
+| `activate_connection` | Select which profile subsequent tool calls route to when they omit `connectionId`. |
+
+Each profile gets its own lazily-created HikariCP pool and metadata cache —
+switching the active connection, or passing an explicit `connectionId`, never
+cross-contaminates another profile's data. Credentials are wrapped in a
+redacted `Secret` type and never appear in tool responses, logs, or audit
+events.
+
+At startup, the legacy `spring.datasource.*` properties (still populated by
+`ORACLE_URL`/`ORACLE_USERNAME`/`ORACLE_PASSWORD`) are converted into a
+`"default"` profile and activated automatically, so a Spec 001-era client
+that never sends `connectionId` keeps working with zero reconfiguration.
+
+## LLM provider configuration
+
+A separate, fully decoupled subsystem for configuring the LLM providers an
+MCP client (or the server itself) talks to — Oracle tools work at 100%
+availability regardless of whether any LLM provider is configured or
+reachable.
+
+| Tool | Purpose |
+|---|---|
+| `register_llm_provider` | Register or update (upsert) a provider profile: `OPENAI`, `OPENAI_COMPATIBLE`, `OLLAMA`, `ANTHROPIC`, or `GEMINI`, with an optional `baseUrl` and provider-appropriate credential. |
+| `list_llm_providers` | List every registered provider profile — API keys are never included. |
+| `remove_llm_provider` | Remove a registered provider profile. |
+| `test_llm_provider` | Live connectivity check. Implemented today for `OPENAI`, `OPENAI_COMPATIBLE`, and `OLLAMA`; `ANTHROPIC`/`GEMINI` report `LLM_PROVIDER_NOT_FOUND` rather than a faked success. |
 
 ## Security model
 
@@ -157,9 +217,9 @@ Copy `.env.example` to `.env` and fill in real values (never commit `.env`):
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `ORACLE_URL` | Yes | JDBC URL, e.g. `jdbc:oracle:thin:@//host:1521/service_name` |
-| `ORACLE_USERNAME` | Yes | Read-only Oracle user |
-| `ORACLE_PASSWORD` | Yes | Read-only Oracle user's password |
+| `ORACLE_URL` | No (legacy bootstrap) | JDBC URL for the auto-registered `"default"` connection profile, e.g. `jdbc:oracle:thin:@//host:1521/service_name`. Leave unset to configure every connection dynamically via `register_connection` instead. |
+| `ORACLE_USERNAME` | No (legacy bootstrap) | Read-only Oracle user for the `"default"` profile |
+| `ORACLE_PASSWORD` | No (legacy bootstrap) | Read-only Oracle user's password for the `"default"` profile |
 | `ORACLE_SECURITY_ALLOWED_SCHEMAS` | Yes (fail-closed) | Comma-separated schemas exposed through any tool |
 | `ORACLE_SECURITY_DENIED_TABLES` | No | Comma-separated `SCHEMA.TABLE` pairs always denied |
 | `ORACLE_SECURITY_MASKED_COLUMNS` | No | Comma-separated column names masked in `execute_query` results |
@@ -259,16 +319,28 @@ Build the jar first with `./mvnw clean package -DskipTests`.
   purely schema/table-based (`AccessPolicy`), and transport-level trust
   (who can launch/connect to the stdio process) is assumed to be handled
   outside this system.
-- Single Oracle instance per deployment; no multi-tenancy or connection
-  routing.
+- Connection and LLM provider profiles are held in-memory for the server's
+  lifetime only — nothing is persisted across restarts (registrations must
+  be redone after a restart, aside from the auto-bootstrapped `"default"`
+  Oracle profile).
+- Security policy (`AccessPolicy`, allow/deny schemas, masking, limits) is
+  global across every connection profile, not per-connection.
 - No streaming/paginated result sets — `execute_query` returns a single,
   bounded response per call (`max-rows`).
 - HTTP/SSE MCP transport is not implemented; stdio only.
 
 ## Full design documentation
 
+**Spec 001 — read-only Oracle MCP server**:
 [spec.md](specs/001-oracle-mcp-server/spec.md) ·
 [plan.md](specs/001-oracle-mcp-server/plan.md) ·
 [data-model.md](specs/001-oracle-mcp-server/data-model.md) ·
 [contracts/](specs/001-oracle-mcp-server/contracts/) ·
 [quickstart.md](specs/001-oracle-mcp-server/quickstart.md)
+
+**Spec 002 — dynamic Oracle connections & LLM provider configuration**:
+[spec.md](specs/002-dynamic-oracle-llm-config/spec.md) ·
+[plan.md](specs/002-dynamic-oracle-llm-config/plan.md) ·
+[data-model.md](specs/002-dynamic-oracle-llm-config/data-model.md) ·
+[contracts/](specs/002-dynamic-oracle-llm-config/contracts/) ·
+[quickstart.md](specs/002-dynamic-oracle-llm-config/quickstart.md)
