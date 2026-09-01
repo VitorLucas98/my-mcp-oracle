@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "oracle": {
+      "command": "sh",
+      "args": [
+        "-c",
+        "set -a && . ./.env && exec java -jar target/mcp-oracle-0.0.1-SNAPSHOT.jar"
+      ]
+    }
+  }
+}
