@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Error', ~{::section}, null)}">
+<head><title>Error</title></head>
+<body>
+<section>
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <h1 class="wizard-title" style="color: var(--color-error);" th:text="${errorTitle} ?: 'An Error Occurred'">An Error Occurred</h1>
+            <p class="wizard-subtitle" th:text="${errorMessage} ?: 'An unexpected error occurred while processing your request.'">An unexpected error occurred.</p>
+        </div>
+
+        <div class="alert alert-error" role="alert" th:if="${errorDetails != null}">
+            <span th:text="${errorDetails}">Error details</span>
+        </div>
+
+        <div class="form-actions">
+            <a th:href="@{/setup/database}" class="btn btn-primary">Return to Setup</a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

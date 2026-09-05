@@ -18,10 +18,10 @@
 
 **Purpose**: Add required Maven web/validation dependencies and base configuration.
 
-- [ ] T001 Add `spring-boot-starter-web`, `spring-boot-starter-thymeleaf`, and `spring-boot-starter-validation` dependencies in `pom.xml`
-- [ ] T002 [P] Configure Thymeleaf cache and Web MVC resource handling in `src/main/resources/application.properties`
-- [ ] T003 [P] Create base design system stylesheet tokens in `src/main/resources/static/css/base.css`
-- [ ] T004 [P] Create wizard UI styling (stepper, forms, badges, alert cards) in `src/main/resources/static/css/wizard.css`
+- [X] T001 Add `spring-boot-starter-web`, `spring-boot-starter-thymeleaf`, and `spring-boot-starter-validation` dependencies in `pom.xml`
+- [X] T002 [P] Configure Thymeleaf cache and Web MVC resource handling in `src/main/resources/application.properties`
+- [X] T003 [P] Create base design system stylesheet tokens in `src/main/resources/static/css/base.css`
+- [X] T004 [P] Create wizard UI styling (stepper, forms, badges, alert cards) in `src/main/resources/static/css/wizard.css`
 
 ---
 
@@ -31,17 +31,17 @@
 
 **⚠️ CRITICAL**: Foundational phase must be complete before User Stories begin.
 
-- [ ] T005 [P] Create `SetupState` enum (`NOT_CONFIGURED`, `DATABASE_CONFIGURED`, `LLM_CONFIGURED`, `READY`) in `src/main/java/com/vdev/mcp_oracle/domain/model/SetupState.java`
-- [ ] T006 [P] Create `SetupStateException` domain exception in `src/main/java/com/vdev/mcp_oracle/domain/exception/SetupStateException.java`
-- [ ] T007 [P] Create `SetupSummary` sanitized projection record in `src/main/java/com/vdev/mcp_oracle/domain/model/SetupSummary.java`
-- [ ] T008 [P] Create `SetupStateRepositoryPort` outbound port in `src/main/java/com/vdev/mcp_oracle/application/port/out/setup/SetupStateRepositoryPort.java`
-- [ ] T009 [P] Create `GetSetupStatusUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/GetSetupStatusUseCase.java`
-- [ ] T010 Implement thread-safe `InMemorySetupStateRepository` adapter with environment variable auto-detection in `src/main/java/com/vdev/mcp_oracle/adapter/out/state/InMemorySetupStateRepository.java`
-- [ ] T011 Implement `SetupStateService` handling state transitions and summary derivation in `src/main/java/com/vdev/mcp_oracle/application/service/setup/SetupStateService.java`
-- [ ] T012 [P] Create reusable Thymeleaf layout fragment skeleton in `src/main/resources/templates/fragments/layout.html`
-- [ ] T013 [P] Create 3-step progress stepper component in `src/main/resources/templates/fragments/stepper.html`
-- [ ] T014 [P] Create accessible alert and status feedback fragments in `src/main/resources/templates/fragments/alerts.html`
-- [ ] T015 Implement `GlobalWebExceptionHandler` translating uncaught exceptions into safe web error views in `src/main/java/com/vdev/mcp_oracle/infrastructure/exception/GlobalWebExceptionHandler.java`
+- [X] T005 [P] Create `SetupState` enum (`NOT_CONFIGURED`, `DATABASE_CONFIGURED`, `LLM_CONFIGURED`, `READY`) in `src/main/java/com/vdev/mcp_oracle/domain/model/SetupState.java`
+- [X] T006 [P] Create `SetupStateException` domain exception in `src/main/java/com/vdev/mcp_oracle/domain/exception/SetupStateException.java`
+- [X] T007 [P] Create `SetupSummary` sanitized projection record in `src/main/java/com/vdev/mcp_oracle/domain/model/SetupSummary.java`
+- [X] T008 [P] Create `SetupStateRepositoryPort` outbound port in `src/main/java/com/vdev/mcp_oracle/application/port/out/setup/SetupStateRepositoryPort.java`
+- [X] T009 [P] Create `GetSetupStatusUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/GetSetupStatusUseCase.java`
+- [X] T010 Implement thread-safe `InMemorySetupStateRepository` adapter with environment variable auto-detection in `src/main/java/com/vdev/mcp_oracle/adapter/out/state/InMemorySetupStateRepository.java`
+- [X] T011 Implement `SetupStateService` handling state transitions and summary derivation in `src/main/java/com/vdev/mcp_oracle/application/service/setup/SetupStateService.java`
+- [X] T012 [P] Create reusable Thymeleaf layout fragment skeleton in `src/main/resources/templates/fragments/layout.html`
+- [X] T013 [P] Create 3-step progress stepper component in `src/main/resources/templates/fragments/stepper.html`
+- [X] T014 [P] Create accessible alert and status feedback fragments in `src/main/resources/templates/fragments/alerts.html`
+- [X] T015 Implement `GlobalWebExceptionHandler` translating uncaught exceptions into safe web error views in `src/main/java/com/vdev/mcp_oracle/infrastructure/exception/GlobalWebExceptionHandler.java`
 
 **Checkpoint**: Foundation ready - Domain lifecycle, ports, state repository, and shared UI layout available.
 

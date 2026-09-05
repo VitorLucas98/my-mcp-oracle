@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Stepper</title></head>
+<body>
+    <nav class="stepper-nav" aria-label="Setup progress" th:fragment="stepper(currentStep)">
+        <ol class="stepper-list">
+            <!-- Step 1: Database -->
+            <li class="stepper-item" 
+                th:classappend="${currentStep == 1 ? 'active' : (currentStep > 1 ? 'completed' : '')}"
+                th:aria-current="${currentStep == 1 ? 'step' : null}">
+                <div class="stepper-indicator" aria-hidden="true">
+                    <span th:if="${currentStep > 1}">&#10003;</span>
+                    <span th:unless="${currentStep > 1}">1</span>
+                </div>
+                <div class="stepper-label">
+                    <span class="stepper-step-num">Step 1</span>
+                    <span class="stepper-step-title">Oracle Database</span>
+                </div>
+            </li>
+
+            <li class="stepper-divider" th:classappend="${currentStep > 1 ? 'completed' : ''}" aria-hidden="true"></li>
+
+            <!-- Step 2: LLM Provider -->
+            <li class="stepper-item" 
+                th:classappend="${currentStep == 2 ? 'active' : (currentStep > 2 ? 'completed' : '')}"
+                th:aria-current="${currentStep == 2 ? 'step' : null}">
+                <div class="stepper-indicator" aria-hidden="true">
+                    <span th:if="${currentStep > 2}">&#10003;</span>
+                    <span th:unless="${currentStep > 2}">2</span>
+                </div>
+                <div class="stepper-label">
+                    <span class="stepper-step-num">Step 2</span>
+                    <span class="stepper-step-title">LLM Provider</span>
+                </div>
+            </li>
+
+            <li class="stepper-divider" th:classappend="${currentStep > 2 ? 'completed' : ''}" aria-hidden="true"></li>
+
+            <!-- Step 3: Complete -->
+            <li class="stepper-item" 
+                th:classappend="${currentStep == 3 ? 'active' : (currentStep > 3 ? 'completed' : '')}"
+                th:aria-current="${currentStep == 3 ? 'step' : null}">
+                <div class="stepper-indicator" aria-hidden="true">
+                    <span th:if="${currentStep > 3}">&#10003;</span>
+                    <span th:unless="${currentStep > 3}">3</span>
+                </div>
+                <div class="stepper-label">
+                    <span class="stepper-step-num">Step 3</span>
+                    <span class="stepper-step-title">Complete</span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, content, currentStep)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Oracle MCP Server Setup Wizard">
+    <title th:text="${title} != null ? ${title} + ' - Oracle MCP Setup' : 'Oracle MCP Server - Setup Wizard'">Oracle MCP Setup</title>
+    
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/wizard.css}">
+</head>
+<body>
+    <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
+    <header class="app-header" role="banner">
+        <div class="container header-inner">
+            <a th:href="@{/setup/database}" class="brand" aria-label="Oracle MCP Server Home">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                </svg>
+                <span>Oracle MCP Server</span>
+                <span class="brand-badge">Setup Wizard</span>
+            </a>
+            <div class="header-status" th:if="${setupState != null}">
+                <span class="badge" 
+                      th:classappend="${setupState.name() == 'READY' ? 'badge-success' : 'badge-neutral'}"
+                      th:text="'Status: ' + ${setupState}">Status: NOT_CONFIGURED</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="container" role="main">
+        <!-- Progress Stepper Component -->
+        <div th:if="${currentStep != null}">
+            <th:block th:replace="~{fragments/stepper :: stepper(${currentStep})}"></th:block>
+        </div>
+
+        <!-- Global Flash Messages / Alerts -->
+        <th:block th:replace="~{fragments/alerts :: flashAlerts}"></th:block>
+
+        <!-- Main Page Content -->
+        <div th:replace="${content}">
+            <p>Default content placeholder</p>
+        </div>
+    </main>
+
+    <footer class="app-footer" role="contentinfo">
+        <div class="container">
+            <p>&copy; 2026 Oracle MCP Server &bull; Secure Read-Only Database Protocol for AI Assistants</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/wizard.js}" defer></script>
+</body>
+</html>
