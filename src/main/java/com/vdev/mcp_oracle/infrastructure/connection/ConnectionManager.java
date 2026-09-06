@@ -1,7 +1,9 @@
 package com.vdev.mcp_oracle.infrastructure.connection;
 
+import com.vdev.mcp_oracle.adapter.out.oracle.DynamicDataSourceManager;
 import com.vdev.mcp_oracle.adapter.out.oracle.connection.OracleConnectionFactory;
 import com.vdev.mcp_oracle.application.port.out.ConnectionManagementPort;
+import com.vdev.mcp_oracle.application.port.out.setup.SetupStateRepositoryPort;
 import com.vdev.mcp_oracle.domain.exception.ConnectionAlreadyExistsException;
 import com.vdev.mcp_oracle.domain.exception.ConnectionNotAvailableException;
 import com.vdev.mcp_oracle.domain.exception.ConnectionNotFoundException;
@@ -10,11 +12,13 @@ import com.zaxxer.hikari.HikariDataSource;
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.sql.DataSource;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -30,11 +34,22 @@ public class ConnectionManager implements ConnectionManagementPort, DataSourceRe
     private static final Logger log = LoggerFactory.getLogger(ConnectionManager.class);
 
     private final OracleConnectionFactory connectionFactory;
+    private final SetupStateRepositoryPort setupStateRepository;
+    private final DynamicDataSourceManager dynamicDataSourceManager;
     private final ConcurrentMap<String, ManagedConnection> registry = new ConcurrentHashMap<>();
     private final AtomicReference<String> activeConnectionId = new AtomicReference<>();
 
     public ConnectionManager(OracleConnectionFactory connectionFactory) {
+        this(connectionFactory, null, null);
+    }
+
+    @Autowired
+    public ConnectionManager(OracleConnectionFactory connectionFactory,
+                             @Autowired(required = false) SetupStateRepositoryPort setupStateRepository,
+                             @Autowired(required = false) DynamicDataSourceManager dynamicDataSourceManager) {
         this.connectionFactory = connectionFactory;
+        this.setupStateRepository = setupStateRepository;
+        this.dynamicDataSourceManager = dynamicDataSourceManager;
     }
 
     @Override
@@ -110,7 +125,22 @@ public class ConnectionManager implements ConnectionManagementPort, DataSourceRe
             return Optional.empty();
         }
         ManagedConnection managed = registry.get(connectionId);
-        return managed != null ? Optional.of(toSummary(managed)) : Optional.empty();
+        if (managed != null) {
+            return Optional.of(toSummary(managed));
+        }
+        if (setupStateRepository != null) {
+            Optional<OracleConnectionProfile> wizardProfile = setupStateRepository.getActiveOracleProfile();
+            if (wizardProfile.isPresent()) {
+                OracleConnectionProfile p = wizardProfile.get();
+                String pid = p.profileId() != null ? p.profileId() : "default";
+                if (connectionId.equals(pid) || "default".equals(connectionId)) {
+                    ConnectionProfile cp = toConnectionProfile(p);
+                    boolean isActive = pid.equals(activeConnectionId.get()) || activeConnectionId.get() == null;
+                    return Optional.of(new ConnectionSummary(cp, ConnectionRuntimeStatus.AVAILABLE, isActive));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
@@ -119,12 +149,25 @@ public class ConnectionManager implements ConnectionManagementPort, DataSourceRe
             return Optional.empty();
         }
         ManagedConnection managed = registry.get(connectionId);
-        return managed != null ? Optional.of(managed.getProfile()) : Optional.empty();
+        if (managed != null) {
+            return Optional.of(managed.getProfile());
+        }
+        if (setupStateRepository != null) {
+            Optional<OracleConnectionProfile> wizardProfile = setupStateRepository.getActiveOracleProfile();
+            if (wizardProfile.isPresent()) {
+                OracleConnectionProfile p = wizardProfile.get();
+                String pid = p.profileId() != null ? p.profileId() : "default";
+                if (connectionId.equals(pid) || "default".equals(connectionId)) {
+                    return Optional.of(toConnectionProfile(p));
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     @Override
     public void activate(String connectionId) {
-        if (connectionId == null || !registry.containsKey(connectionId)) {
+        if (connectionId == null || (!registry.containsKey(connectionId) && !isWizardProfile(connectionId))) {
             throw new ConnectionNotFoundException(connectionId);
         }
         activeConnectionId.set(connectionId);
@@ -133,12 +176,49 @@ public class ConnectionManager implements ConnectionManagementPort, DataSourceRe
 
     @Override
     public Optional<String> getActiveConnectionId() {
-        return Optional.ofNullable(activeConnectionId.get());
+        String active = activeConnectionId.get();
+        if (active != null) {
+            return Optional.of(active);
+        }
+        if (setupStateRepository != null) {
+            return setupStateRepository.getActiveOracleProfile().map(p -> p.profileId() != null ? p.profileId() : "default");
+        }
+        return Optional.empty();
     }
 
     @Override
     public boolean exists(String connectionId) {
-        return connectionId != null && registry.containsKey(connectionId);
+        if (connectionId == null) {
+            return false;
+        }
+        if (registry.containsKey(connectionId)) {
+            return true;
+        }
+        return isWizardProfile(connectionId);
+    }
+
+    private boolean isWizardProfile(String connectionId) {
+        if (setupStateRepository == null) return false;
+        Optional<OracleConnectionProfile> wizardProfile = setupStateRepository.getActiveOracleProfile();
+        if (wizardProfile.isEmpty()) return false;
+        String pid = wizardProfile.get().profileId() != null ? wizardProfile.get().profileId() : "default";
+        return connectionId.equals(pid) || "default".equals(connectionId);
+    }
+
+    private ConnectionProfile toConnectionProfile(OracleConnectionProfile p) {
+        String pid = p.profileId() != null ? p.profileId() : "default";
+        return new ConnectionProfile(
+                pid,
+                p.connectionName() != null ? p.connectionName() : "Default",
+                p.host(),
+                p.port(),
+                p.serviceName(),
+                p.sid(),
+                p.buildJdbcUrl(),
+                p.username(),
+                p.defaultSchema(),
+                Map.of()
+        );
     }
 
     @Override
@@ -170,15 +250,25 @@ public class ConnectionManager implements ConnectionManagementPort, DataSourceRe
         }
 
         ManagedConnection managed = registry.get(connectionId);
-        if (managed == null) {
-            throw new ConnectionNotFoundException(connectionId);
+        if (managed != null) {
+            if (managed.getStatus() == ConnectionRuntimeStatus.UNAVAILABLE) {
+                throw new ConnectionNotAvailableException(connectionId, "Connection '" + connectionId + "' is currently unavailable.");
+            }
+            return managed.getOrCreateDataSource(connectionFactory);
         }
 
-        if (managed.getStatus() == ConnectionRuntimeStatus.UNAVAILABLE) {
-            throw new ConnectionNotAvailableException(connectionId, "Connection '" + connectionId + "' is currently unavailable.");
+        if (setupStateRepository != null && dynamicDataSourceManager != null) {
+            Optional<OracleConnectionProfile> wizardProfile = setupStateRepository.getActiveOracleProfile();
+            if (wizardProfile.isPresent()) {
+                OracleConnectionProfile p = wizardProfile.get();
+                String pid = p.profileId() != null ? p.profileId() : "default";
+                if (connectionId.equals(pid) || "default".equals(connectionId)) {
+                    return dynamicDataSourceManager.getOrCreateDataSource(p);
+                }
+            }
         }
 
-        return managed.getOrCreateDataSource(connectionFactory);
+        throw new ConnectionNotFoundException(connectionId);
     }
 
     @PreDestroy

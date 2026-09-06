@@ -365,6 +365,16 @@ Claude Desktop:
 
 Compile o jar antes com `./mvnw clean package -DskipTests`.
 
+## Assistente de Configuração Web (Setup Wizard)
+
+O servidor inclui um assistente de configuração guiado via web, renderizado no servidor com Thymeleaf e Spring MVC:
+
+- **URL**: `http://localhost:8080/setup` (ou `http://localhost:8080/` que redireciona automaticamente)
+- **Passo 1 - Banco Oracle**: Configure host, porta, service name / SID (ou JDBC URL direta), usuário, senha e schema, com teste instantâneo de conectividade isolado (`SELECT 1 FROM DUAL`, timeout de 5s).
+- **Passo 2 - Provedor de IA / LLM**: Adaptação dinâmica de campos para OpenAI, Anthropic, Google Gemini, Ollama (local) ou gateways compatíveis com OpenAI, com validação de conectividade.
+- **Passo 3 - Conclusão do Setup**: Visualize o painel de resumo seguro (senhas e chaves de API protegidas com `[PROTECTED]`), e ative o runtime MCP para o estado `READY`.
+- **Endpoint REST de Status**: `GET /api/v1/setup/status` retorna o status sanitizado em JSON sem expor segredos.
+
 ## Limitações conhecidas
 
 - Não há autenticação/autorização de usuário na camada MCP — o controle de
@@ -397,3 +407,10 @@ LLM**:
 [data-model.md](specs/002-dynamic-oracle-llm-config/data-model.md) ·
 [contracts/](specs/002-dynamic-oracle-llm-config/contracts/) ·
 [quickstart.md](specs/002-dynamic-oracle-llm-config/quickstart.md)
+
+**Spec 003 — assistente de configuração web do MCP Oracle**:
+[spec.md](specs/003-oracle-config-wizard/spec.md) ·
+[plan.md](specs/003-oracle-config-wizard/plan.md) ·
+[data-model.md](specs/003-oracle-config-wizard/data-model.md) ·
+[contracts/](specs/003-oracle-config-wizard/contracts/) ·
+[quickstart.md](specs/003-oracle-config-wizard/quickstart.md)

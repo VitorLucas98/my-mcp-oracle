@@ -57,7 +57,11 @@ public class DefaultConnectionProfileInitializer implements ApplicationRunner {
                 null
         );
 
-        registerConnectionUseCase.registerConnection(profile, Secret.of(dataSourceProperties.getPassword()));
+        try {
+            registerConnectionUseCase.registerConnection(profile, Secret.of(dataSourceProperties.getPassword()));
+        } catch (com.vdev.mcp_oracle.domain.exception.ConnectionAlreadyExistsException ignored) {
+            // Profile already registered, proceed to activate
+        }
         activateConnectionUseCase.activateConnection(DEFAULT_CONNECTION_ID);
         log.info("Registered and activated default connection profile from legacy datasource properties");
     }

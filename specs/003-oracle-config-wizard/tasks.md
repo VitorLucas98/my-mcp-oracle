@@ -109,18 +109,18 @@
 **Independent Test**: Attempt unauthorized direct access to `/setup/llm` or `/setup/complete` from an unconfigured session (verifying redirect to `/setup/database`), complete both steps, verify safe summary cards, and trigger `/setup/finish` to reach `READY`.
 
 ### Tests for User Story 3
-- [ ] T043 [P] [US3] Unit test `SetupNavigationInterceptor` redirect rules in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/interceptor/SetupNavigationInterceptorTest.java`
-- [ ] T044 [P] [US3] Controller test for `SetupCompletionController` and root setup redirects in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupCompletionControllerTest.java`
-- [ ] T045 [P] [US3] Integration test for `SetupStatusRestController` (`GET /api/v1/setup/status`) in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupStatusRestControllerTest.java`
+- [X] T043 [P] [US3] Unit test `SetupNavigationInterceptor` redirect rules in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/interceptor/SetupNavigationInterceptorTest.java`
+- [X] T044 [P] [US3] Controller test for `SetupCompletionController` and root setup redirects in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupCompletionControllerTest.java`
+- [X] T045 [P] [US3] Integration test for `SetupStatusRestController` (`GET /api/v1/setup/status`) in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupStatusRestControllerTest.java`
 
 ### Implementation for User Story 3
-- [ ] T046 [P] [US3] Create `CompleteSetupUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/CompleteSetupUseCase.java`
-- [ ] T047 [US3] Implement `CompleteSetupUseCase` in `SetupStateService` to validate prerequisites and transition state to `READY` in `src/main/java/com/vdev/mcp_oracle/application/service/setup/SetupStateService.java`
-- [ ] T048 [US3] Implement `SetupNavigationInterceptor` enforcing prerequisite check redirects in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/interceptor/SetupNavigationInterceptor.java`
-- [ ] T049 [US3] Configure `WebMvcConfig` to register `SetupNavigationInterceptor` for `/setup/**` routes in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/WebMvcConfig.java`
-- [ ] T050 [US3] Implement `SetupCompletionController` handling `GET /`, `GET /setup`, `GET /setup/complete`, and `POST /setup/finish` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupCompletionController.java`
-- [ ] T051 [US3] Implement `SetupStatusRestController` exposing `GET /api/v1/setup/status` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupStatusRestController.java`
-- [ ] T052 [US3] Create `setup/complete.html` Thymeleaf template displaying safe status badges, connection summaries, and activation button in `src/main/resources/templates/setup/complete.html`
+- [X] T046 [P] [US3] Create `CompleteSetupUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/CompleteSetupUseCase.java`
+- [X] T047 [US3] Implement `CompleteSetupUseCase` in `SetupStateService` to validate prerequisites and transition state to `READY` in `src/main/java/com/vdev/mcp_oracle/application/service/setup/SetupStateService.java`
+- [X] T048 [US3] Implement `SetupNavigationInterceptor` enforcing prerequisite check redirects in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/interceptor/SetupNavigationInterceptor.java`
+- [X] T049 [US3] Configure `WebMvcConfig` to register `SetupNavigationInterceptor` for `/setup/**` routes in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/WebMvcConfig.java`
+- [X] T050 [US3] Implement `SetupCompletionController` handling `GET /`, `GET /setup`, `GET /setup/complete`, and `POST /setup/finish` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupCompletionController.java`
+- [X] T051 [US3] Implement `SetupStatusRestController` exposing `GET /api/v1/setup/status` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/SetupStatusRestController.java`
+- [X] T052 [US3] Create `setup/complete.html` Thymeleaf template displaying safe status badges, connection summaries, and activation button in `src/main/resources/templates/setup/complete.html`
 
 **Checkpoint**: User Story 3 complete - Guided wizard flow, navigation security, and completion flow fully operational.
 
@@ -133,15 +133,15 @@
 **Independent Test**: Complete setup via the wizard, invoke `list_tables` and `execute_query` MCP tools against the configured database, verify successful query execution, and audit all logs and responses for 0% secret leakage.
 
 ### Tests for User Story 4
-- [ ] T053 [P] [US4] Security test verifying zero plain-text passwords or API keys in logs, JSON responses, or HTML attributes in `src/test/java/com/vdev/mcp_oracle/infrastructure/security/CredentialConcealmentTest.java`
-- [ ] T054 [P] [US4] Integration test verifying MCP tools execute queries using wizard-configured profile in `src/test/java/com/vdev/mcp_oracle/adapter/in/mcp/WizardConfiguredMcpExecutionIT.java`
-- [ ] T055 [P] [US4] Security regression test verifying all Specification 001 read-only restrictions on wizard-configured connection in `src/test/java/com/vdev/mcp_oracle/infrastructure/security/WizardSecurityPolicyRegressionIT.java`
+- [X] T053 [P] [US4] Security test verifying zero plain-text passwords or API keys in logs, JSON responses, or HTML attributes in `src/test/java/com/vdev/mcp_oracle/infrastructure/security/CredentialConcealmentTest.java`
+- [X] T054 [P] [US4] Integration test verifying MCP tools execute queries using wizard-configured profile in `src/test/java/com/vdev/mcp_oracle/adapter/in/mcp/WizardConfiguredMcpExecutionIT.java`
+- [X] T055 [P] [US4] Security regression test verifying all Specification 001 read-only restrictions on wizard-configured connection in `src/test/java/com/vdev/mcp_oracle/infrastructure/security/WizardSecurityPolicyRegressionIT.java`
 
 ### Implementation for User Story 4
-- [ ] T056 [US4] Implement dynamic DataSource provider lookup in `DynamicDataSourceManager` backed by active profile in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/DynamicDataSourceManager.java`
-- [ ] T057 [US4] Configure CSRF protection and endpoint security in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/SecurityConfig.java`
-- [ ] T058 [US4] Update MCP query execution pipeline to resolve the active connection profile from `SetupStateService` in `src/main/java/com/vdev/mcp_oracle/application/service/query/ExecuteQueryService.java`
-- [ ] T059 [US4] Verify and sanitize all audit and error log formatters in `src/main/java/com/vdev/mcp_oracle/infrastructure/observability/LoggingQueryAuditListener.java`
+- [X] T056 [US4] Implement dynamic DataSource provider lookup in `DynamicDataSourceManager` backed by active profile in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/DynamicDataSourceManager.java`
+- [X] T057 [US4] Configure CSRF protection and endpoint security in `src/main/java/com/vdev/mcp_oracle/infrastructure/config/SecurityConfig.java`
+- [X] T058 [US4] Update MCP query execution pipeline to resolve the active connection profile from `SetupStateService` in `src/main/java/com/vdev/mcp_oracle/application/service/query/ExecuteQueryService.java`
+- [X] T059 [US4] Verify and sanitize all audit and error log formatters in `src/main/java/com/vdev/mcp_oracle/infrastructure/observability/LoggingQueryAuditListener.java`
 
 **Checkpoint**: User Story 4 complete - MCP server securely executes queries against the wizard-configured database without credential leaks.
 
@@ -151,10 +151,10 @@
 
 **Purpose**: End-to-end quickstart validation, documentation updates, and build verification.
 
-- [ ] T060 [P] Update `README.md` and `README.pt-BR.md` with Web Setup Wizard instructions, supported LLM providers, and MCP client setup
-- [ ] T061 [P] Verify responsive design and accessibility on desktop, notebook, and tablet viewports
-- [ ] T062 Execute end-to-end validation scenarios documented in `specs/003-oracle-config-wizard/quickstart.md`
-- [ ] T063 Run `./mvnw clean verify` to ensure build, unit tests, and integration tests all pass without regressions
+- [X] T060 [P] Update `README.md` and `README.pt-BR.md` with Web Setup Wizard instructions, supported LLM providers, and MCP client setup
+- [X] T061 [P] Verify responsive design and accessibility on desktop, notebook, and tablet viewports
+- [X] T062 Execute end-to-end validation scenarios documented in `specs/003-oracle-config-wizard/quickstart.md`
+- [X] T063 Run `./mvnw clean verify` to ensure build, unit tests, and integration tests all pass without regressions
 
 ---
 

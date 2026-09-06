@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Step 3: Complete', ~{::#complete-content}, 3)}">
+<head>
+    <title>Setup Complete</title>
+</head>
+<body>
+<div id="complete-content">
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <h1 class="wizard-title">Configuration Overview &amp; Activation</h1>
+            <p class="wizard-subtitle">
+                Review your configured Oracle database connection and AI provider settings before activating the MCP server runtime.
+            </p>
+        </div>
+
+        <!-- Success Banner when finished or in READY state -->
+        <div th:if="${finished or setupState.name() == 'READY'}" class="alert alert-success" role="status">
+            <svg class="alert-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <div>
+                <strong>Oracle MCP Server is Active and Ready!</strong>
+                <p style="margin: 0.25rem 0 0 0; font-size: var(--font-size-xs);">
+                    All tools (<code>list_tables</code>, <code>describe_table</code>, <code>find_columns</code>, <code>execute_query</code>) are enabled and ready to accept AI client queries.
+                </p>
+            </div>
+        </div>
+
+        <!-- Summary Cards Grid -->
+        <div class="summary-grid">
+
+            <!-- Card 1: Oracle Database -->
+            <div class="summary-card" id="card-oracle-summary">
+                <div class="summary-card-header">
+                    <span class="summary-card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                        </svg>
+                        <span>Oracle Database</span>
+                    </span>
+                    <span class="badge badge-success" th:if="${summary.databaseConnected}">
+                        <span aria-hidden="true">&#10003;</span> Connected
+                    </span>
+                    <span class="badge badge-neutral" th:unless="${summary.databaseConnected}">
+                        Not Configured
+                    </span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-item-label">Profile / Name:</span>
+                    <span class="summary-item-value" th:text="${summary.databaseConnectionName ?: 'Default'}">Development</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Host &amp; Port:</span>
+                    <span class="summary-item-value" th:text="${summary.databaseHost != null ? summary.databaseHost + ':' + summary.databasePort : 'Not set'}">localhost:1521</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Service / SID:</span>
+                    <span class="summary-item-value" th:text="${summary.databaseServiceOrSid ?: 'FREEPDB1'}">FREEPDB1</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Database User:</span>
+                    <span class="summary-item-value" th:text="${summary.databaseUsername ?: 'mcp_user'}">mcp_user</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Default Schema:</span>
+                    <span class="summary-item-value" th:text="${summary.databaseDefaultSchema ?: 'All Authorized'}">HR</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Password:</span>
+                    <span class="summary-item-value" style="color: var(--color-success); font-weight: 500;">[PROTECTED]</span>
+                </div>
+
+                <div style="margin-top: 1rem; text-align: right;">
+                    <a th:href="@{/setup/database}" class="btn btn-secondary btn-sm" id="link-edit-database">
+                        <span>Edit Database</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 2: AI & LLM Provider -->
+            <div class="summary-card" id="card-llm-summary">
+                <div class="summary-card-header">
+                    <span class="summary-card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"></path>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
+                        <span>AI / LLM Provider</span>
+                    </span>
+                    <span class="badge badge-success" th:if="${summary.llmConfigured}">
+                        <span aria-hidden="true">&#10003;</span> Configured
+                    </span>
+                    <span class="badge badge-neutral" th:unless="${summary.llmConfigured}">
+                        Optional / Default
+                    </span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-item-label">Provider:</span>
+                    <span class="summary-item-value" th:text="${summary.llmProviderName ?: 'None'}">OpenAI</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Model:</span>
+                    <span class="summary-item-value" th:text="${summary.llmModelName ?: 'Default'}">gpt-4o</span>
+                </div>
+                <div class="summary-item" th:if="${summary.llmBaseUrl != null}">
+                    <span class="summary-item-label">Base URL:</span>
+                    <span class="summary-item-value" th:text="${summary.llmBaseUrl}">http://localhost:11434</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">API Key:</span>
+                    <span class="summary-item-value" style="color: var(--color-success); font-weight: 500;">[PROTECTED]</span>
+                </div>
+
+                <div style="margin-top: 1rem; text-align: right;">
+                    <a th:href="@{/setup/llm}" class="btn btn-secondary btn-sm" id="link-edit-llm">
+                        <span>Edit LLM</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 3: MCP Server Security & Tools -->
+            <div class="summary-card" id="card-mcp-summary">
+                <div class="summary-card-header">
+                    <span class="summary-card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        <span>MCP Server Runtime</span>
+                    </span>
+                    <span class="badge badge-success" th:if="${setupState.name() == 'READY'}">
+                        Active
+                    </span>
+                    <span class="badge badge-neutral" th:unless="${setupState.name() == 'READY'}">
+                        Pending Activation
+                    </span>
+                </div>
+
+                <div class="summary-item">
+                    <span class="summary-item-label">Transport Mode:</span>
+                    <span class="summary-item-value">stdio / sync</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Execution Policy:</span>
+                    <span class="summary-item-value" style="color: var(--color-success);">Strictly Read-Only</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Available Tools:</span>
+                    <span class="summary-item-value">4 Tools Enabled</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">SQL Parsing:</span>
+                    <span class="summary-item-value">JSqlParser AST</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-item-label">Auditing:</span>
+                    <span class="summary-item-value">Structured / Masked</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Form Actions / Finish Button -->
+        <form th:action="@{/setup/finish}" method="post" id="finish-form">
+            <div class="form-actions">
+                <div>
+                    <a th:href="@{/setup/llm}" class="btn btn-secondary" id="btn-back-step2">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        <span>Back to LLM Setup</span>
+                    </a>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-primary" id="btn-finish-setup"
+                            th:if="${setupState.name() != 'READY'}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>Activate &amp; Finish Setup</span>
+                    </button>
+                    <a th:href="@{/setup/database}" class="btn btn-secondary" id="btn-reconfigure"
+                       th:if="${setupState.name() == 'READY'}">
+                        <span>Reconfigure Settings</span>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

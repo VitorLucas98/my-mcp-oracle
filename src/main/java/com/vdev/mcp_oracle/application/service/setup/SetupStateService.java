@@ -1,5 +1,6 @@
 package com.vdev.mcp_oracle.application.service.setup;
 
+import com.vdev.mcp_oracle.application.port.in.setup.CompleteSetupUseCase;
 import com.vdev.mcp_oracle.application.port.in.setup.GetSetupStatusUseCase;
 import com.vdev.mcp_oracle.application.port.out.setup.SetupStateRepositoryPort;
 import com.vdev.mcp_oracle.domain.exception.SetupStateException;
@@ -17,7 +18,7 @@ import java.util.Optional;
  * Service managing the wizard lifecycle state machine and sanitized summary projections.
  */
 @Service
-public class SetupStateService implements GetSetupStatusUseCase {
+public class SetupStateService implements GetSetupStatusUseCase, CompleteSetupUseCase {
 
     private final SetupStateRepositoryPort setupStateRepository;
 
@@ -69,6 +70,19 @@ public class SetupStateService implements GetSetupStatusUseCase {
                 llmBaseUrl,
                 Instant.now()
         );
+    }
+
+    @Override
+    public void completeSetup() {
+        SetupState currentState = setupStateRepository.getSetupState();
+        if (currentState == SetupState.NOT_CONFIGURED || setupStateRepository.getActiveOracleProfile().isEmpty()) {
+            throw new SetupStateException(
+                    currentState,
+                    SetupState.READY,
+                    "Cannot complete setup: Oracle database configuration is missing."
+            );
+        }
+        transitionTo(SetupState.READY);
     }
 
     /**
