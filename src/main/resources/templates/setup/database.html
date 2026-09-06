@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Step 1: Oracle Database', ~{::#db-content}, 1)}">
+<head>
+    <title>Oracle Database Setup</title>
+</head>
+<body>
+<div id="db-content">
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <h1 class="wizard-title">Oracle Database Connection</h1>
+            <p class="wizard-subtitle">
+                Provide your Oracle Database credentials and connection parameters. The server operates in strict read-only mode.
+            </p>
+        </div>
+
+        <!-- Connection Test Outcome Alert -->
+        <th:block th:replace="~{fragments/alerts :: testOutcome(${testOutcome})}"></th:block>
+
+        <form th:action="@{/setup/database/save}" th:object="${oracleForm}" method="post" id="database-form" novalidate>
+            <div class="form-grid">
+
+                <!-- Connection Profile Name -->
+                <div class="form-group form-grid-full">
+                    <label for="connectionName" class="form-label">Connection Profile Name</label>
+                    <input type="text" id="connectionName" th:field="*{connectionName}" class="form-input"
+                           th:classappend="${#fields.hasErrors('connectionName')} ? 'is-invalid' : ''"
+                           placeholder="e.g. Local Oracle Database" required>
+                    <span th:if="${#fields.hasErrors('connectionName')}" th:errors="*{connectionName}" class="form-error"></span>
+                    <span class="form-hint">A descriptive label for this database configuration.</span>
+                </div>
+
+                <!-- Connection Type Selector -->
+                <div class="form-group form-grid-full">
+                    <label class="form-label">Connection Method</label>
+                    <div class="radio-cards">
+                        <label class="radio-card-label">
+                            <input type="radio" th:field="*{connectionType}" value="SERVICE_NAME">
+                            <span>Service Name</span>
+                            <span class="form-label-optional">Modern / Recommended</span>
+                        </label>
+                        <label class="radio-card-label">
+                            <input type="radio" th:field="*{connectionType}" value="SID">
+                            <span>Oracle SID</span>
+                            <span class="form-label-optional">Legacy format</span>
+                        </label>
+                        <label class="radio-card-label">
+                            <input type="radio" th:field="*{connectionType}" value="DIRECT_URL">
+                            <span>Direct JDBC URL</span>
+                            <span class="form-label-optional">Custom descriptor</span>
+                        </label>
+                    </div>
+                    <span th:if="${#fields.hasErrors('connectionType')}" th:errors="*{connectionType}" class="form-error"></span>
+                </div>
+
+                <!-- Host & Port (Visible for SERVICE_NAME and SID) -->
+                <div id="group-host-port" class="form-grid-full form-grid" style="padding:0; margin:0;">
+                    <div class="form-group">
+                        <label for="host" class="form-label">Database Host / IP</label>
+                        <input type="text" id="host" th:field="*{host}" class="form-input"
+                               th:classappend="${#fields.hasErrors('host')} ? 'is-invalid' : ''"
+                               placeholder="localhost" required>
+                        <span th:if="${#fields.hasErrors('host')}" th:errors="*{host}" class="form-error"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="port" class="form-label">Listener Port</label>
+                        <input type="number" id="port" th:field="*{port}" class="form-input"
+                               th:classappend="${#fields.hasErrors('port')} ? 'is-invalid' : ''"
+                               placeholder="1521" min="1" max="65535" required>
+                        <span th:if="${#fields.hasErrors('port')}" th:errors="*{port}" class="form-error"></span>
+                    </div>
+                </div>
+
+                <!-- Service Name Group -->
+                <div id="group-service-name" class="form-group form-grid-full">
+                    <label for="serviceName" class="form-label">Service Name</label>
+                    <input type="text" id="serviceName" th:field="*{serviceName}" class="form-input"
+                           th:classappend="${#fields.hasErrors('serviceName')} ? 'is-invalid' : ''"
+                           placeholder="e.g. FREEPDB1 or ORCLPDB1">
+                    <span th:if="${#fields.hasErrors('serviceName')}" th:errors="*{serviceName}" class="form-error"></span>
+                    <span class="form-hint">Pluggable database service name (e.g., FREEPDB1, XEPDB1).</span>
+                </div>
+
+                <!-- SID Group -->
+                <div id="group-sid" class="form-group form-grid-full" style="display:none;">
+                    <label for="sid" class="form-label">Oracle System Identifier (SID)</label>
+                    <input type="text" id="sid" th:field="*{sid}" class="form-input"
+                           th:classappend="${#fields.hasErrors('sid')} ? 'is-invalid' : ''"
+                           placeholder="e.g. ORCL or XE">
+                    <span th:if="${#fields.hasErrors('sid')}" th:errors="*{sid}" class="form-error"></span>
+                    <span class="form-hint">System ID for single-instance legacy databases.</span>
+                </div>
+
+                <!-- Custom JDBC URL Group -->
+                <div id="group-custom-url" class="form-group form-grid-full" style="display:none;">
+                    <label for="customJdbcUrl" class="form-label">Custom JDBC Connection URL</label>
+                    <input type="text" id="customJdbcUrl" th:field="*{customJdbcUrl}" class="form-input"
+                           th:classappend="${#fields.hasErrors('customJdbcUrl')} ? 'is-invalid' : ''"
+                           placeholder="jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=pdb1)))">
+                    <span th:if="${#fields.hasErrors('customJdbcUrl')}" th:errors="*{customJdbcUrl}" class="form-error"></span>
+                    <span class="form-hint">Full Oracle Thin JDBC URL or TNS connect descriptor.</span>
+                </div>
+
+                <!-- Username -->
+                <div class="form-group">
+                    <label for="username" class="form-label">Database Username</label>
+                    <input type="text" id="username" th:field="*{username}" class="form-input"
+                           th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''"
+                           placeholder="e.g. c##mcp_user or system" required autocomplete="username">
+                    <span th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="form-error"></span>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <span>Database Password</span>
+                        <span class="form-label-optional" th:if="${setupState.name() != 'NOT_CONFIGURED'}">(Leave blank to keep existing)</span>
+                    </label>
+                    <input type="password" id="password" th:field="*{password}" class="form-input"
+                           th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
+                           placeholder="••••••••" autocomplete="current-password">
+                    <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="form-error"></span>
+                    <span class="form-hint">Credentials are held in memory only and never logged.</span>
+                </div>
+
+                <!-- Default Schema -->
+                <div class="form-group form-grid-full">
+                    <label for="defaultSchema" class="form-label">
+                        <span>Default Schema / Table Owner</span>
+                        <span class="form-label-optional">Optional</span>
+                    </label>
+                    <input type="text" id="defaultSchema" th:field="*{defaultSchema}" class="form-input"
+                           th:classappend="${#fields.hasErrors('defaultSchema')} ? 'is-invalid' : ''"
+                           placeholder="e.g. HR or SCOTT">
+                    <span th:if="${#fields.hasErrors('defaultSchema')}" th:errors="*{defaultSchema}" class="form-error"></span>
+                    <span class="form-hint">Optional schema name to automatically scope tool queries when omitted.</span>
+                </div>
+
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <div>
+                    <button type="submit" th:formaction="@{/setup/database/test}" class="btn btn-secondary" id="btn-test-connection">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>Test Connection</span>
+                    </button>
+                </div>
+
+                <div style="display:flex; gap:0.75rem;">
+                    <button type="submit" class="btn btn-primary" id="btn-save-continue">
+                        <span>Save &amp; Continue</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

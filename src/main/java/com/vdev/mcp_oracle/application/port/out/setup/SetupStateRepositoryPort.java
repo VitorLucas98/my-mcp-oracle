@@ -21,5 +21,9 @@ public interface SetupStateRepositoryPort {
 
     Optional<LlmProviderProfile> getActiveLlmProfile();
 
+    Optional<com.vdev.mcp_oracle.domain.model.Secret> getActiveLlmApiKey();
+
     void saveLlmProfile(LlmProviderProfile profile);
+
+    void saveLlmProfile(LlmProviderProfile profile, com.vdev.mcp_oracle.domain.model.Secret apiKey);
 }

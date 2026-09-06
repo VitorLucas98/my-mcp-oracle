@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Step 2: LLM Provider', ~{::#llm-content}, 2)}">
+<head>
+    <title>LLM Provider Setup</title>
+</head>
+<body>
+<div id="llm-content">
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <h1 class="wizard-title">AI &amp; LLM Provider Configuration</h1>
+            <p class="wizard-subtitle">
+                Select and configure the language model provider used by the MCP server tools and conversational features.
+            </p>
+        </div>
+
+        <!-- Connection Test Outcome Alert -->
+        <th:block th:replace="~{fragments/alerts :: testOutcome(${testOutcome})}"></th:block>
+
+        <form th:action="@{/setup/llm/save}" th:object="${llmForm}" method="post" id="llm-form" novalidate>
+            <div class="form-grid">
+
+                <!-- Provider Selector Radio Cards -->
+                <div class="form-group form-grid-full">
+                    <label class="form-label">AI Language Model Provider</label>
+                    <div class="radio-cards">
+                        <label class="radio-card-label" th:each="def : ${providerDefinitions}">
+                            <input type="radio" th:field="*{providerType}" th:value="${def.providerType.name()}">
+                            <span th:text="${def.displayName}">OpenAI</span>
+                            <span class="form-label-optional" th:if="${def.providerType.name() == 'OLLAMA'}">Local / Private</span>
+                            <span class="form-label-optional" th:if="${def.providerType.name() == 'OPENAI'}">Cloud API</span>
+                            <span class="form-label-optional" th:if="${def.providerType.name() == 'ANTHROPIC'}">Claude</span>
+                            <span class="form-label-optional" th:if="${def.providerType.name() == 'GEMINI' or def.providerType.name() == 'GOOGLE_GEMINI'}">Google AI</span>
+                            <span class="form-label-optional" th:if="${def.providerType.name() == 'OPENAI_COMPATIBLE'}">Custom Gateway</span>
+                        </label>
+                    </div>
+                    <span th:if="${#fields.hasErrors('providerType')}" th:errors="*{providerType}" class="form-error"></span>
+                </div>
+
+                <!-- Provider Helper Text Alert -->
+                <div class="form-grid-full">
+                    <div id="provider-helper-text" class="alert alert-info" style="display:none; font-size: var(--font-size-sm); margin-bottom: 0.5rem;" role="status"></div>
+                </div>
+
+                <!-- API Key -->
+                <div id="group-api-key" class="form-group form-grid-full">
+                    <label for="apiKey" class="form-label">
+                        <span>Provider API Key</span>
+                        <span class="form-label-optional" th:if="${setupState.name() == 'LLM_CONFIGURED' or setupState.name() == 'READY'}">(Leave blank to keep existing key)</span>
+                    </label>
+                    <input type="password" id="apiKey" th:field="*{apiKey}" class="form-input"
+                           th:classappend="${#fields.hasErrors('apiKey')} ? 'is-invalid' : ''"
+                           placeholder="••••••••••••••••••••••••" autocomplete="off">
+                    <span th:if="${#fields.hasErrors('apiKey')}" th:errors="*{apiKey}" class="form-error"></span>
+                    <span class="form-hint">API keys are securely held in memory and never persisted in cleartext or logged.</span>
+                </div>
+
+                <!-- Base URL -->
+                <div id="group-base-url" class="form-group form-grid-full">
+                    <label for="baseUrl" class="form-label">
+                        <span>API Base URL / Endpoint</span>
+                        <span class="form-label-optional">Required for Ollama / Custom Gateways</span>
+                    </label>
+                    <input type="text" id="baseUrl" th:field="*{baseUrl}" class="form-input"
+                           th:classappend="${#fields.hasErrors('baseUrl')} ? 'is-invalid' : ''"
+                           placeholder="https://api.openai.com/v1">
+                    <span th:if="${#fields.hasErrors('baseUrl')}" th:errors="*{baseUrl}" class="form-error"></span>
+                    <span class="form-hint">Endpoint URL for model requests. Defaults to official provider APIs if left blank for cloud providers.</span>
+                </div>
+
+                <!-- Model Name & Suggestions -->
+                <div id="group-model" class="form-group form-grid-full">
+                    <label for="modelName" class="form-label">
+                        <span>Model Identifier / Name</span>
+                    </label>
+                    <input type="text" id="modelName" th:field="*{modelName}" class="form-input"
+                           th:classappend="${#fields.hasErrors('modelName')} ? 'is-invalid' : ''"
+                           placeholder="e.g. gpt-4o, claude-3-5-sonnet-latest, or llama3.2" required>
+                    <span th:if="${#fields.hasErrors('modelName')}" th:errors="*{modelName}" class="form-error"></span>
+
+                    <!-- Model Suggestion Pills Container -->
+                    <div id="model-suggestions" class="model-suggestions"></div>
+                </div>
+
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <div style="display:flex; gap:0.75rem;">
+                    <a th:href="@{/setup/database}" class="btn btn-secondary" id="btn-back-step1">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        <span>Back to Database</span>
+                    </a>
+
+                    <button type="submit" th:formaction="@{/setup/llm/test}" class="btn btn-secondary" id="btn-test-llm">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>Test Provider</span>
+                    </button>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-primary" id="btn-save-llm">
+                        <span>Save &amp; Continue</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Provider Definitions Metadata for Client JS -->
+    <script id="provider-metadata-json" type="application/json" th:utext="${providerDefinitionsJson}">[]</script>
+</div>
+</body>
+</html>

@@ -54,21 +54,21 @@
 **Independent Test**: Launch the wizard, access `/setup/database`, fill in Oracle credentials, click "Test Connection" to verify feedback within 5s, and click "Save & Continue" to transition state to `DATABASE_CONFIGURED`.
 
 ### Tests for User Story 1
-- [ ] T016 [P] [US1] Unit test `OracleConnectionProfile` JDBC URL generation in `src/test/java/com/vdev/mcp_oracle/domain/model/OracleConnectionProfileTest.java`
-- [ ] T017 [P] [US1] Unit test `OracleSetupService` test connection and save logic in `src/test/java/com/vdev/mcp_oracle/application/service/setup/OracleSetupServiceTest.java`
-- [ ] T018 [P] [US1] Controller test for `DatabaseSetupController` (`GET /setup/database`, `POST /setup/database/test`, `POST /setup/database/save`) in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/DatabaseSetupControllerTest.java`
+- [X] T016 [P] [US1] Unit test `OracleConnectionProfile` JDBC URL generation in `src/test/java/com/vdev/mcp_oracle/domain/model/OracleConnectionProfileTest.java`
+- [X] T017 [P] [US1] Unit test `OracleSetupService` test connection and save logic in `src/test/java/com/vdev/mcp_oracle/application/service/setup/OracleSetupServiceTest.java`
+- [X] T018 [P] [US1] Controller test for `DatabaseSetupController` (`GET /setup/database`, `POST /setup/database/test`, `POST /setup/database/save`) in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/DatabaseSetupControllerTest.java`
 
 ### Implementation for User Story 1
-- [ ] T019 [P] [US1] Create `OracleConnectionType` enum (`SERVICE_NAME`, `SID`, `DIRECT_URL`) in `src/main/java/com/vdev/mcp_oracle/domain/model/OracleConnectionType.java`
-- [ ] T020 [P] [US1] Update `OracleConnectionProfile` record to support `OracleConnectionType`, `serviceName`, `sid`, and `buildJdbcUrl()` in `src/main/java/com/vdev/mcp_oracle/domain/model/OracleConnectionProfile.java`
-- [ ] T021 [P] [US1] Create `SaveOracleConnectionUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/SaveOracleConnectionUseCase.java`
-- [ ] T022 [P] [US1] Create `TestOracleConnectionUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/TestOracleConnectionUseCase.java`
-- [ ] T023 [P] [US1] Create `OracleConnectivityPort` outbound port in `src/main/java/com/vdev/mcp_oracle/application/port/out/setup/OracleConnectivityPort.java`
-- [ ] T024 [US1] Implement `OracleConnectivityAdapter` with isolated DataSource connection test and 5s login timeout in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/OracleConnectivityAdapter.java`
-- [ ] T025 [US1] Implement `OracleSetupService` handling Oracle connection testing and persistence in `src/main/java/com/vdev/mcp_oracle/application/service/setup/OracleSetupService.java`
-- [ ] T026 [P] [US1] Create `OracleSetupForm` backing bean with Bean Validation annotations in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/model/OracleSetupForm.java`
-- [ ] T027 [US1] Implement `DatabaseSetupController` handling `GET /setup/database`, `POST /setup/database/test`, and `POST /setup/database/save` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/DatabaseSetupController.java`
-- [ ] T028 [US1] Create `setup/database.html` Thymeleaf template with standard fields, advanced JDBC URL toggle, test action, and validation badges in `src/main/resources/templates/setup/database.html`
+- [X] T019 [P] [US1] Create `OracleConnectionType` enum (`SERVICE_NAME`, `SID`, `DIRECT_URL`) in `src/main/java/com/vdev/mcp_oracle/domain/model/OracleConnectionType.java`
+- [X] T020 [P] [US1] Update `OracleConnectionProfile` record to support `OracleConnectionType`, `serviceName`, `sid`, and `buildJdbcUrl()` in `src/main/java/com/vdev/mcp_oracle/domain/model/OracleConnectionProfile.java`
+- [X] T021 [P] [US1] Create `SaveOracleConnectionUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/SaveOracleConnectionUseCase.java`
+- [X] T022 [P] [US1] Create `TestOracleConnectionUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/TestOracleConnectionUseCase.java`
+- [X] T023 [P] [US1] Create `OracleConnectivityPort` outbound port in `src/main/java/com/vdev/mcp_oracle/application/port/out/setup/OracleConnectivityPort.java`
+- [X] T024 [US1] Implement `OracleConnectivityAdapter` with isolated DataSource connection test and 5s login timeout in `src/main/java/com/vdev/mcp_oracle/adapter/out/oracle/OracleConnectivityAdapter.java`
+- [X] T025 [US1] Implement `OracleSetupService` handling Oracle connection testing and persistence in `src/main/java/com/vdev/mcp_oracle/application/service/setup/OracleSetupService.java`
+- [X] T026 [P] [US1] Create `OracleSetupForm` backing bean with Bean Validation annotations in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/model/OracleSetupForm.java`
+- [X] T027 [US1] Implement `DatabaseSetupController` handling `GET /setup/database`, `POST /setup/database/test`, and `POST /setup/database/save` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/DatabaseSetupController.java`
+- [X] T028 [US1] Create `setup/database.html` Thymeleaf template with standard fields, advanced JDBC URL toggle, test action, and validation badges in `src/main/resources/templates/setup/database.html`
 
 **Checkpoint**: User Story 1 complete - Users can configure, test, and save Oracle connections via the web UI.
 
@@ -81,22 +81,22 @@
 **Independent Test**: Navigate to `/setup/llm`, change provider selection to verify dynamic field toggling, test provider credentials, and submit valid settings to advance to `LLM_CONFIGURED`.
 
 ### Tests for User Story 2
-- [ ] T029 [P] [US2] Unit test `ProviderDefinitionRegistry` metadata retrieval in `src/test/java/com/vdev/mcp_oracle/adapter/out/llm/ProviderDefinitionRegistryTest.java`
-- [ ] T030 [P] [US2] Unit test `LlmSetupService` test connection and save logic in `src/test/java/com/vdev/mcp_oracle/application/service/setup/LlmSetupServiceTest.java`
-- [ ] T031 [P] [US2] Controller test for `LlmSetupController` (`GET /setup/llm`, `POST /setup/llm/test`, `POST /setup/llm/save`) in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/LlmSetupControllerTest.java`
+- [X] T029 [P] [US2] Unit test `ProviderDefinitionRegistry` metadata retrieval in `src/test/java/com/vdev/mcp_oracle/adapter/out/llm/ProviderDefinitionRegistryTest.java`
+- [X] T030 [P] [US2] Unit test `LlmSetupService` test connection and save logic in `src/test/java/com/vdev/mcp_oracle/application/service/setup/LlmSetupServiceTest.java`
+- [X] T031 [P] [US2] Controller test for `LlmSetupController` (`GET /setup/llm`, `POST /setup/llm/test`, `POST /setup/llm/save`) in `src/test/java/com/vdev/mcp_oracle/adapter/in/web/setup/LlmSetupControllerTest.java`
 
 ### Implementation for User Story 2
-- [ ] T032 [P] [US2] Create `ProviderDefinition` domain record in `src/main/java/com/vdev/mcp_oracle/domain/model/ProviderDefinition.java`
-- [ ] T033 [P] [US2] Create `SaveLlmProviderUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/SaveLlmProviderUseCase.java`
-- [ ] T034 [P] [US2] Create `TestLlmProviderUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/TestLlmProviderUseCase.java`
-- [ ] T035 [P] [US2] Create `LlmConnectivityPort` outbound port in `src/main/java/com/vdev/mcp_oracle/application/port/out/setup/LlmConnectivityPort.java`
-- [ ] T036 [US2] Implement `ProviderDefinitionRegistry` loading provider metadata from `contracts/provider-definitions.json` in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/ProviderDefinitionRegistry.java`
-- [ ] T037 [US2] Implement `LlmConnectivityAdapter` performing lightweight provider handshakes in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/LlmConnectivityAdapter.java`
-- [ ] T038 [US2] Implement `LlmSetupService` handling LLM validation, test connectivity, and state updates in `src/main/java/com/vdev/mcp_oracle/application/service/setup/LlmSetupService.java`
-- [ ] T039 [P] [US2] Create `LlmSetupForm` backing bean with dynamic validation rules in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/model/LlmSetupForm.java`
-- [ ] T040 [US2] Implement `LlmSetupController` handling `GET /setup/llm`, `POST /setup/llm/test`, and `POST /setup/llm/save` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/LlmSetupController.java`
-- [ ] T041 [US2] Create dynamic field switching JavaScript in `src/main/resources/static/js/wizard.js`
-- [ ] T042 [US2] Create `setup/llm.html` Thymeleaf template supporting dynamic provider selection, model suggestions, and test actions in `src/main/resources/templates/setup/llm.html`
+- [X] T032 [P] [US2] Create `ProviderDefinition` domain record in `src/main/java/com/vdev/mcp_oracle/domain/model/ProviderDefinition.java`
+- [X] T033 [P] [US2] Create `SaveLlmProviderUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/SaveLlmProviderUseCase.java`
+- [X] T034 [P] [US2] Create `TestLlmProviderUseCase` inbound port in `src/main/java/com/vdev/mcp_oracle/application/port/in/setup/TestLlmProviderUseCase.java`
+- [X] T035 [P] [US2] Create `LlmConnectivityPort` outbound port in `src/main/java/com/vdev/mcp_oracle/application/port/out/setup/LlmConnectivityPort.java`
+- [X] T036 [US2] Implement `ProviderDefinitionRegistry` loading provider metadata from `contracts/provider-definitions.json` in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/ProviderDefinitionRegistry.java`
+- [X] T037 [US2] Implement `LlmConnectivityAdapter` performing lightweight provider handshakes in `src/main/java/com/vdev/mcp_oracle/adapter/out/llm/LlmConnectivityAdapter.java`
+- [X] T038 [US2] Implement `LlmSetupService` handling LLM validation, test connectivity, and state updates in `src/main/java/com/vdev/mcp_oracle/application/service/setup/LlmSetupService.java`
+- [X] T039 [P] [US2] Create `LlmSetupForm` backing bean with dynamic validation rules in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/model/LlmSetupForm.java`
+- [X] T040 [US2] Implement `LlmSetupController` handling `GET /setup/llm`, `POST /setup/llm/test`, and `POST /setup/llm/save` in `src/main/java/com/vdev/mcp_oracle/adapter/in/web/setup/LlmSetupController.java`
+- [X] T041 [US2] Create dynamic field switching JavaScript in `src/main/resources/static/js/wizard.js`
+- [X] T042 [US2] Create `setup/llm.html` Thymeleaf template supporting dynamic provider selection, model suggestions, and test actions in `src/main/resources/templates/setup/llm.html`
 
 **Checkpoint**: User Story 2 complete - Dynamic LLM provider configuration and testing fully operational.
 

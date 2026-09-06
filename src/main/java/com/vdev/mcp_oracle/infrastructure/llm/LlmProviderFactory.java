@@ -35,7 +35,7 @@ public class LlmProviderFactory implements LlmConnectivityPort {
         return switch (profile.providerType()) {
             case OPENAI, OPENAI_COMPATIBLE -> openAiConnectivityAdapter.test(profile, apiKey);
             case OLLAMA -> ollamaConnectivityAdapter.test(profile, apiKey);
-            case ANTHROPIC, GEMINI -> throw new LlmProviderNotFoundException(profile.id(),
+            case ANTHROPIC, GEMINI, GOOGLE_GEMINI -> throw new LlmProviderNotFoundException(profile.id(),
                     "No connectivity check is available yet for provider type " + profile.providerType()
                             + ". The profile was registered successfully and can be used once support is added.");
         };

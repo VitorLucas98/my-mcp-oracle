@@ -136,14 +136,30 @@ public class InMemorySetupStateRepository implements SetupStateRepositoryPort {
         activeOracleProfile.set(profile);
     }
 
+    private final AtomicReference<Secret> activeLlmApiKey = new AtomicReference<>();
+
     @Override
     public Optional<LlmProviderProfile> getActiveLlmProfile() {
         return Optional.ofNullable(activeLlmProfile.get());
     }
 
     @Override
+    public Optional<Secret> getActiveLlmApiKey() {
+        return Optional.ofNullable(activeLlmApiKey.get());
+    }
+
+    @Override
     public void saveLlmProfile(LlmProviderProfile profile) {
         Objects.requireNonNull(profile, "LlmProviderProfile must not be null");
         activeLlmProfile.set(profile);
+    }
+
+    @Override
+    public void saveLlmProfile(LlmProviderProfile profile, Secret apiKey) {
+        Objects.requireNonNull(profile, "LlmProviderProfile must not be null");
+        activeLlmProfile.set(profile);
+        if (apiKey != null && !apiKey.isEmpty()) {
+            activeLlmApiKey.set(apiKey);
+        }
     }
 }

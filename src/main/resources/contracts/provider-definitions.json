@@ -1,0 +1,52 @@
+[
+  {
+    "providerType": "OPENAI",
+    "displayName": "OpenAI",
+    "requiresApiKey": true,
+    "requiresBaseUrl": false,
+    "requiresModel": true,
+    "defaultBaseUrl": "https://api.openai.com/v1",
+    "suggestedModels": ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "o1-mini"],
+    "helperText": "Requires an OpenAI API key. API requests are sent securely to OpenAI servers."
+  },
+  {
+    "providerType": "ANTHROPIC",
+    "displayName": "Anthropic",
+    "requiresApiKey": true,
+    "requiresBaseUrl": false,
+    "requiresModel": true,
+    "defaultBaseUrl": "https://api.anthropic.com",
+    "suggestedModels": ["claude-3-5-sonnet-latest", "claude-3-5-haiku-latest", "claude-3-opus-latest"],
+    "helperText": "Requires an Anthropic API key. API requests are sent securely to Anthropic."
+  },
+  {
+    "providerType": "GOOGLE_GEMINI",
+    "displayName": "Google Gemini",
+    "requiresApiKey": true,
+    "requiresBaseUrl": false,
+    "requiresModel": true,
+    "defaultBaseUrl": "https://generativelanguage.googleapis.com",
+    "suggestedModels": ["gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-flash"],
+    "helperText": "Requires a Google AI Studio API key."
+  },
+  {
+    "providerType": "OLLAMA",
+    "displayName": "Ollama (Local LLM)",
+    "requiresApiKey": false,
+    "requiresBaseUrl": true,
+    "requiresModel": true,
+    "defaultBaseUrl": "http://localhost:11434",
+    "suggestedModels": ["llama3.2", "qwen2.5-coder", "mistral", "deepseek-r1"],
+    "helperText": "Local privacy-first model execution. Ensure Ollama is running on your machine."
+  },
+  {
+    "providerType": "OPENAI_COMPATIBLE",
+    "displayName": "OpenAI Compatible Gateway",
+    "requiresApiKey": false,
+    "requiresBaseUrl": true,
+    "requiresModel": true,
+    "defaultBaseUrl": "http://localhost:8000/v1",
+    "suggestedModels": ["custom-model"],
+    "helperText": "For custom gateways, vLLM, LM Studio, or local proxy endpoints supporting the OpenAI API format."
+  }
+]
