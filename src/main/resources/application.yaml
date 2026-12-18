@@ -1,9 +1,13 @@
 spring:
   application:
     name: mcp-oracle
+  main:
+    banner-mode: off
+    log-startup-info: false
   ai:
     mcp:
       server:
+        stdio: true
         name: mcp-oracle
         version: 0.0.1-SNAPSHOT
         type: SYNC
@@ -23,6 +27,13 @@ management:
     web:
       exposure:
         include: health,metrics
+
+# Keep stdout clean for MCP JSON-RPC stdio transport (logs go to temp file).
+logging:
+  threshold:
+    console: off
+  file:
+    name: ${java.io.tmpdir}/mcp-oracle.log
 
 # Security policy (quickstart.md §1, .env.example) — every tool consults this
 # through AccessPolicy/OracleSecurityProperties. Values below are the
